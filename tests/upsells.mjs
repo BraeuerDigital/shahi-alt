@@ -1,0 +1,80 @@
+import fs from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+import {webcrypto,createHash} from 'node:crypto';
+const read = f=>fs.readFileSync(new URL('../public/assets/js/'+f,import.meta.url),'utf8');
+const menu=read('menu-data.js'), app=read('app.js');
+const storage=()=>{ const m=new Map(); return {setItem:(k,v)=>m.set(k,v),getItem:k=>m.get(k),removeItem:k=>m.delete(k)}; };
+const localStorage=storage(),sessionStorage=storage();
+function init(search) {
+  const el={addEventListener(){},classList:{add(){},toggle(){}},getAttribute(){return ""}};
+  const document={...el,body:el,documentElement:el,querySelectorAll:()=>[],querySelector:s=>[".site-header",".nav-toggle"].includes(s)?el:null};
+  const ctx=vm.createContext({window:{...el,crypto:webcrypto},document,console,setInterval(){},localStorage,sessionStorage,location:{search},URLSearchParams});
+  vm.runInContext(menu,ctx);
+  vm.runInContext(app.replace(/\}\)\(\);\s*$/, 'window.test={items,cart,GROUPS,lineCalc,sanitizeSel,selValid,addToCart,replaceLine,totals,modeAvailable,waUrl,DEMO,dishHtml,selectionSum};})();'),ctx);
+  return {...ctx.window.test, data:ctx.window.SHAHI_DATA};
+}
+const normal=init('');
+assert(!normal.modeAvailable('Abholung'));
+assert(!normal.items.some(i=>i.groups.includes('ueberb-extra')));
+const demo=init('?demo=1');
+assert(demo.modeAvailable('Lieferung') && demo.modeAvailable('Abholung'));
+assert.equal(demo.waUrl('Demo'),'');
+const {items,data,GROUPS:G}=demo;
+assert.equal(items.length,166);
+assert.equal(data.categories.length,16);
+const priceHash=createHash('sha256').update(JSON.stringify([data.items.map(i=>[i.id,i.nr,i.prices,i.pfand]),data.delivery,data.hours])).digest('hex');
+assert.equal(priceHash,"adf4fcb272841190f8770e5e4c9427fb31b8d62eb973e8b2594acd4051862761", "Shahi-Preise, Pfand oder Liefer- und Öffnungszeiten weichen vom Ausgangsstand ab");
+const get=nr=>items.find(i=>i.nr===nr);
+function calc(nr,sel={},v=0,qty=1){
+  const it=get(nr), clean=demo.sanitizeSel(it,sel,v);
+  assert(demo.selValid(it,clean,v),nr);
+  const c=demo.lineCalc({_id:it._id,sel:clean,v,qty});
+  assert.equal(c.unit, it.prices[v].price+demo.selectionSum(it,clean));
+  return c;
+}
+let variants=0;
+for(const it of items){
+  assert(demo.dishHtml(it,false).includes(it._id));
+  for (const [v,p] of it.prices.entries()){
+    variants++;
+    const sel={};
+    for(const id of it.groups){
+      const g=G[id];
+      if(g.type==='one')sel[id]=[0];
+      if(g.totalByVariant)sel[id]=Array(g.totalByVariant[v]).fill(0);
+    }
+    const clean=demo.sanitizeSel(it,sel,v);
+    assert(demo.selValid(it,clean,v));
+    assert.equal(demo.lineCalc({_id:it._id,v,sel:clean,qty:1}).total,p.price,it._id);
+  }
+}
+assert.equal(items.filter(i=>i.category==='burger'&&i.groups.includes('dips')).length,17);
+assert(!G['burger-vegetarisch'].options.some(o=>o.name.includes('Fleisch')));
+assert.equal(calc('20',{'burger-beilage':[1],'burger-extras':[3],dips:[7]}).unit,1050);
+assert.equal(calc('116').unit,990);
+assert.equal(calc('97',{'ueberb-extra':[0]}).unit,1350);
+assert.equal(calc('139',{'nudel-sorte':[1],'nudel-ueberbacken':[0]}).unit,1140);
+assert.equal(calc('136').details[0].t,'Keine zusätzlichen Beläge');
+assert.equal(calc('136',{'partypizza-belaege':[1,2,3,4,5]}).details[0].t.split(', ').length,4);
+assert.equal(calc('90',{'doener-sosse':[0],'doener-extra-im':[2]}).unit,700);
+const sauces={'doener-sosse':[0,1],'doener-extra-im':[2,2],'doener-becher':[5,5]};
+const doner=calc('90',sauces);
+assert.equal(doner.unit,1060);
+assert.equal(doner.details.map(d=>d.k).join('|'),'Soße im Döner|EXTRA IM DÖNER|SEPARAT IM BECHER');
+assert(!get('96').groups.includes('doener-extra-im'));
+const plate={'platte-burger':[0,0,1,1],'platte-beilage':[1],'platte-sossen':[1,1,2,3],'dips-extra':[7,7]};
+assert(!demo.selValid(get('71'),{'platte-burger':[0]},0));
+assert.equal(calc('71',plate,1).unit,4990);
+assert.equal(calc('71',plate,0).unit,3590);
+assert.equal(calc('73',{'platte-beilage':[0],'menue-burger':[1],'menue-getraenk':[3]}).unit,1850);
+assert.equal(G['menue-getraenk'].options.length,8);
+demo.addToCart(get('71'),1,plate,1,'');
+demo.addToCart(get('90'),0,sauces,2,'');
+const restored=init('');
+assert.equal(restored.totals().grand,7110);
+assert.equal(restored.cart[0].sel['platte-sossen'].join(), '1,1,2,3');
+restored.replaceLine(restored.cart[0],0,plate,1,'');
+assert.equal(restored.totals().grand,5710);
+assert.equal(init('?demo=0').cart.length,0);
+console.log(items.length,'Positionen,',variants,'Preise, Auswahlregeln, Bon, Warenkorb und Vorschautrennung OK');

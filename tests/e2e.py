@@ -122,7 +122,7 @@ def main():
         print("A. Seiten und Links")
         s = Site(browser)
         pages = ["index.html", "speisekarte/index.html", "bestellen.html", "lieferservice.html", "ueber-uns.html", "kontakt.html",
-                 "impressum.html", "datenschutz.html", "bestellinformationen.html", "allergene.html", "404.html"]
+                 "impressum.html", "datenschutz.html", "bestellinformationen.html", "allergene.html", "widerruf.html", "404.html"]
         cats = re.findall(r'slug: "([^"]+)"', DATA_JS)
         pages += [f"speisekarte/{c}.html" for c in cats]
         links = set()
@@ -175,9 +175,10 @@ def main():
         dialog_submit(pg)
         pg = s.go("speisekarte/party-pizza.html")
         pg.click('[data-add="partypizza-4-belaege"]')
-        check("Party-Pizza: Pflichtauswahl 4 Beläge", "Noch 4 Beläge wählen" in pg.inner_text("[data-item-add]"))
-        dialog_submit(pg)
-        check("ohne 4 Beläge nicht hinzufügbar", pg.is_visible("#item-dialog"))
+        check("Party-Pizza auch ohne zusätzliche Beläge", "34,00" in pg.inner_text("[data-item-add]"))
+        pg.check('input[data-g="partypizza-belaege"][value="0"]')
+        pg.click('[data-clear-choice="partypizza-belaege"]')
+        check("Beläge zurückgesetzt", not pg.locator('input[data-g="partypizza-belaege"]:checked').count())
         for v in [0, 1, 5, 6]: pg.check(f'#item-dialog input[data-g="partypizza-belaege"][value="{v}"]')
         check("5. Belag gesperrt (max 4)", pg.is_disabled('#item-dialog input[data-g="partypizza-belaege"][value="7"]'))
         dialog_submit(pg)
@@ -203,7 +204,7 @@ def main():
         # Bearbeiten: Burger-Beilage auf Wedges
         pg.click("[data-cart-lines] > li:nth-child(2) [data-l-edit]"); open_all_groups(pg)
         pg.check('#item-dialog input[data-g="burger-beilage"][value="2"]'); dialog_submit(pg)
-        check("Bearbeiten übernimmt Variante", "mit Wedges" in pg.inner_text("[data-cart-lines] > li:nth-child(2)"))
+        check("Bearbeiten übernimmt Variante", "Wedges" in pg.inner_text("[data-cart-lines] > li:nth-child(2)"))
         # Angaben
         pg.click("[data-to-summary]", force=True); pg.wait_for_timeout(150)
         check("Pflichtfelder werden markiert", pg.eval_on_selector("[data-f-name]", "e => e.getAttribute('aria-invalid')") == "true")
@@ -212,7 +213,7 @@ def main():
         check("Bestellübersicht (Bon) öffnet", pg.is_visible("#bon-dialog"))
         bon = pg.inner_text("#bon-dialog .bon")
         check("Bon: SHAHI, Adresse, Referenz", "SHAHI KÜCHE" in bon and "Bachgasse 17" in bon and ref in bon)
-        check("Bon: Positionen mit Extras und Pfand", "Beilage dazu: mit Wedges (+3,50" in bon and "Extra Zusatz: Käse (+1,00" in bon and "Pfand 1 × 0,25" in bon, bon[:400])
+        check("Bon: Positionen mit Extras und Pfand", "Beilage: Wedges (+3,50" in bon and "Weitere Burger-Extras: Käse (+1,00" in bon and "Pfand 1 × 0,25" in bon, bon[:400])
         check("Bon: Gesamt bar 67,05 €", eur(goods + 25) in bon and "bar" in bon)
         href = pg.get_attribute("[data-bon-send]", "href")
         check("WhatsApp-Link an 0179 69 500 47", href.startswith("https://wa.me/491796950047?text="), href[:60])
@@ -306,7 +307,7 @@ def main():
         pg = s.go("speisekarte/getraenke.html")
         check("Getränke mit offenem Pfand-Prüfpunkt: nur telefonisch", pg.eval_on_selector_all('[data-menu-list="getraenke"] .add-btn', "b => b.every(x => x.getAttribute('aria-disabled') === 'true')"))
         pg = s.go("speisekarte/burger.html"); pg.click('[data-add="burger-hamburgerle"]')
-        check("Burger: nicht freigegebene Extras ausgeblendet, Burger bestellbar", pg.is_visible("#item-dialog") is False and pg.inner_text(".cart-count") == "1")
+        check("Burger: offene Extras ausgeblendet, Dips wählbar", pg.is_visible("#item-dialog") and not pg.locator('[data-group="burger-extras"]').count() and pg.locator('[data-group="dips"]').count() == 1)
         pg = s.go("speisekarte/party-pizza.html")
         check("Party-Pizza mit offener Belagliste: nur telefonisch", pg.get_attribute('[data-add="partypizza-4-belaege"]', "aria-disabled") == "true")
         s.close()
@@ -367,7 +368,7 @@ def main():
             { id: 'gibt-es-nicht', v: 0, sel: {}, qty: 1 }, { id: 'pizza-salami', v: 5, sel: {}, qty: 1 } ] }))""")
         pg = s.go("bestellen.html")
         txt = pg.inner_text("[data-cart-lines]")
-        check("… nur gültige Position, Menge begrenzt auf 50, Optionen bereinigt", pg.eval_on_selector_all("[data-cart-lines] > li", "l => l.length") == 1 and "50 ×" in txt and "mit Pommes" in txt and "Käse (+1,00" in txt, txt)
+        check("… nur gültige Position, Menge begrenzt auf 50, Optionen bereinigt", pg.eval_on_selector_all("[data-cart-lines] > li", "l => l.length") == 1 and "50 ×" in txt and "Pommes" in txt and "Käse (+1,00" in txt, txt)
         s.close()
 
         # ============ H. Mobil (390 px) und Tablet (768 px) ============

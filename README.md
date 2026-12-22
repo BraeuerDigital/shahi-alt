@@ -3,7 +3,21 @@
 Statische Multi-Page-Website für **SHAHI Küche**, Bachgasse 17, 88400 Biberach an der Riß.
 Lieferservice · Abholung. Künftige Domain: `www.shahi-biberach.de` (noch **nicht** verknüpft).
 
-Design und Technik sind ein **originalgetreuer Nachbau des MINAR-Designsystems** (`BraeuerDigital/minar`, Stand 16.11.2026): gleiche CSS-Komponenten, gleiche Animationen, gleicher Warenkorb, gleiche Bestellstrecke. Das Logo ist das Logo des SHAHI-Flyers (wie MINAR, mit Schriftzug „SHAHI“) – in Kopfzeile, Fußzeile, Bestellübersicht, Favicon und im Logo-Intro, das 1:1 der MINAR-Animation entspricht. Angepasst sind nur Name, Inhalte, Speisekarte, Betriebsbedingungen und Rechtstexte – Details in [`docs/ABSCHLUSSBERICHT.md`](docs/ABSCHLUSSBERICHT.md).
+Die Gestaltung und Bestellauswahl folgen dem [MINAR-Stand fa7b205](https://github.com/BraeuerDigital/minar/tree/fa7b205edc5df41e64df9d217ed60dd4370cb83f). Karte, Betriebsdaten und Preise stammen von SHAHI. Das Favicon nutzt das S aus der eigenen Wortmarke. Die Galerie zeigt Servierbeispiele aus dem Schwesterbetrieb.
+
+## Vorschau zur Abnahme
+
+[Vorführung starten](https://braeuerdigital.github.io/shahi-alt/public/index.html?demo=1) · [Vorführung beenden](https://braeuerdigital.github.io/shahi-alt/public/index.html?demo=0)
+
+Die Vorführung gilt im aktuellen Tab vor Eröffnung. Sie hat einen getrennten Warenkorb und Beispieldaten. Der Bestellbon lässt sich prüfen und drucken. Der Versand der Bestellung und die Kopierfunktion sind gesperrt. Direkte Kontaktlinks bleiben reguläre Links.
+
+- Nr. 90–94 bieten sieben Soßen, bis zu zwei inklusive. Ab der dritten Soße gilt der Shahi-Dippreis. Becher sind getrennt. Bei Nr. 95–96a gibt es keine bezahlten Soßen im Gericht.
+- Nr. 70–72 haben zwei oder vier Soßen inklusive. Nr. 71 bietet ebenso viele frei kombinierbare Burger. Bei Nr. 73 bitte Beilagen, das enthaltene Getränk, Sorten, Größe und Pfand bestätigen.
+- Nr. 136 lässt null bis vier Beläge zu. Preise der Party-Pizzen bleiben 28 und 34 Euro.
+- Extra Weichkäse bei den überbackenen Gerichten kostet nur in der Vorführung 1,00 €. Vor Freigabe den Preis und die Kennzeichnung bestätigen, dann `previewOnly` und den zugehörigen Prüfpunkt bearbeiten.
+- Die Inklusivmengen und Auswahlmöglichkeiten mit dem Betrieb abstimmen. [Offene Punkte](docs/PRUEFPUNKTE-SPEISEKARTE.md) vor Freigabe abarbeiten.
+
+Nach Änderungen `node tools/build.mjs` und `node tests/upsells.mjs` ausführen. Der Test vergleicht den Preisstand inklusive Pfand, Lieferregeln und Zeiten mit dem Ausgangsstand vom 16.11.2026.
 
 HTML, CSS und Vanilla JavaScript – keine Frameworks, keine Datenbank, kein Backend, keine externen Dienste oder Schriften.
 Hosting: **GitHub Pages** (wie bisher bei SHAHI), Veröffentlichung nur manuell – siehe [`docs/HOSTING-UND-DOMAIN.md`](docs/HOSTING-UND-DOMAIN.md).
@@ -17,10 +31,11 @@ Hosting: **GitHub Pages** (wie bisher bei SHAHI), Veröffentlichung nur manuell 
 | `index.html` | Startseite (Hero mit animiertem Logo, Vorstellung, Galerie, Lieferservice, Öffnungszeiten, CTA) |
 | `speisekarte/index.html` | komplette Speisekarte mit Kategorie-Sprungleiste, Scrollspy und Suche (`?q=` möglich) |
 | `speisekarte/<kategorie>.html` | 16 Kategorieseiten, z. B. `pizza.html`, `burger.html`, `doener.html` |
-| `bestellen.html` | Warenkorb „Deine Bestellung“, Angaben, Bestellübersicht im Bon-Stil, WhatsApp |
+| `bestellen.html` | Warenkorb „Ihre Bestellung“, Angaben, Bestellübersicht im Bon-Stil, WhatsApp |
 | `lieferservice.html` | Entfernungszonen, Mindestbestellwerte, Lieferkosten, Zeiten |
 | `ueber-uns.html`, `kontakt.html` | Vorstellung; Adresse, Telefon, WhatsApp, Öffnungszeiten, Google-Maps-Link |
 | `bestellinformationen.html` | Bestell- und Verbraucherinformationen inkl. Liefer- und Zahlungsbedingungen (Entwurf) |
+| `widerruf.html` | Widerruf und Verbraucherrechte (Entwurf) |
 | `allergene.html` | Allergene und Zusatzstoffe aller Gerichte (auch ohne JavaScript lesbar) |
 | `impressum.html`, `datenschutz.html` | Entwürfe mit markierten Platzhaltern |
 | `404.html` | Fehlerseite (am Domain-Stamm) |
@@ -37,7 +52,7 @@ Hosting: **GitHub Pages** (wie bisher bei SHAHI), Veröffentlichung nur manuell 
 │       ├── js/fx.js              Interaktions-Effekte (unverändert von MINAR)
 │       ├── js/logo-anim.js       Logo-Intro der Startseite
 │       ├── logo/                 Logo-Varianten (wie MINAR), Favicons
-│       └── images/illu/          eigene Illustrationen (bis Fotos vorliegen)
+│       └── images/illu/          eigene Illustrationen neben den Beispielfotos
 ├── tools/
 │   ├── build.mjs                 Seitengenerator + Datenprüfung + Prüfpunkte-Liste
 │   ├── logo/schriftzug.py        Schriftzug „SHAHI“ aus den MINAR-Formen → logo/paths.json
@@ -88,7 +103,7 @@ Bestellpause, Sonderöffnungszeiten, Betriebsferien und kurzfristige Schließung
 ## Bestellablauf (WhatsApp)
 
 1. Gerichte in der Speisekarte wählen und konfigurieren (Größe, Beilage, Extras, Beläge, Hinweis).
-2. Warenkorb „Deine Bestellung“ (Seite oder Drawer): Menge (− / +, bei 1 entfernt „−“ die Position), „Ändern“, „Entfernen“.
+2. Warenkorb „Ihre Bestellung“ (Seite oder Drawer): Menge (− / +, bei 1 entfernt „−“ die Position), „Ändern“, „Entfernen“.
 3. Abholung oder Lieferung (nur bestätigte Orte), Angaben, Wunschzeit („so schnell wie möglich“ oder heute im 15-Min.-Raster, Vorlauf 20 Min. Abholung / 30 Min. Lieferung).
 4. „Weiter zur Übersicht“ (ggf. vorher Getränke-Abfrage) → Bestellübersicht im Bon-Stil.
 5. „Weiter zu WhatsApp“ öffnet WhatsApp mit der Nachricht an 0179 69 500 47; der Kunde sendet selbst. Keine Erfolgsmeldung – SHAHI bestätigt individuell. Ausweg: „Bestelltext kopieren“.

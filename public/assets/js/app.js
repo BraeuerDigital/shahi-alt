@@ -41,6 +41,17 @@
   var PAGE = document.body.getAttribute("data-page");
   var TEST = !!R.testMode && /^\d{8,15}$/.test(String(R.testWhatsappNumber || ""));   // Testmodus (menu-data.js)
   var LIVE = OP.mode === "geoeffnet";
+  // Eigene Sitzung für die Vorführung, nur vor Eröffnung. Kein WhatsApp-Versand.
+  var DEMO = false;
+  if (OP.mode === "vor-eroeffnung" && !TEST) {
+    var demoParam = new URLSearchParams(location.search).get("demo");
+    DEMO = demoParam === "1";
+    try {
+      if (demoParam === "0") sessionStorage.removeItem("shahi-demo");
+      if (DEMO) sessionStorage.setItem("shahi-demo", "1");
+      DEMO = sessionStorage.getItem("shahi-demo") === "1";
+    } catch (e) { /* ohne Sitzung gilt nur der aktuelle Link */ }
+  }
   var STRICT = (LIVE || TEST) && OP.blockChecks !== false;     // sperrende Prüfpunkte gelten im Normal- und Testbetrieb
   var MAXQ = OP.maxQty || 50;
   var ROOT = (function () { var b = $(".brand"); return b ? b.getAttribute("href").replace(/index\.html$/, "") : ""; })();
@@ -65,6 +76,9 @@
     var g = D.optionGroups[gid];
     GROUPS[gid] = {
       id: gid, label: g.label, short: g.short, type: g.type, optional: !!g.optional, min: g.min || 0, max: g.max || 0, unit: g.unit, unitOne: g.unitOne,
+      open: g.open, clearLabel: g.clearLabel, totalByVariant: g.totalByVariant, total: g.total,
+      maxEach: g.maxEach, requires: g.requires,
+      previewOnly: g.options.some(function (o) { return o.previewOnly; }),
       blocks: (g.checks || []).some(function (x) { return x.blocks; }),
       options: (g.options || []).map(function (o) {
         return { name: o.name, price: toCents(o.price), codes: String(o.codes || "").split(",").map(function (c) { return c.trim(); }).filter(Boolean), neutral: !!o.neutral };
@@ -98,12 +112,13 @@
   /* Bestellbarkeit eines Gerichts und die sichtbaren Optionsgruppen */
   var PHONE_ONLY = "Online noch nicht bestellbar – gerne telefonisch";
   function itemState(it) {
-    if (it.pfand === null) return { ok: false, groups: [] };                 // Pfand unbekannt
+    if (it.pfand === null && !DEMO) return { ok: false, groups: [] };                 // Pfand unbekannt
     var vis = [];
     for (var i = 0; i < it.opts.length; i++) {
       var g = GROUPS[it.opts[i]];
+      if (g.previewOnly && !DEMO) continue;
       if (STRICT && g.blocks) {
-        if ((g.type === "one" && !g.optional) || g.min) return { ok: false, groups: [] };   // Pflichtauswahl noch nicht freigegeben
+        if ((g.type === "one" && !g.optional) || g.min || g.totalByVariant || g.clearLabel) return { ok: false, groups: [] };   // Pflichtauswahl noch nicht freigegeben
         continue;                                                           // optionale Gruppe ausblenden
       }
       vis.push(it.opts[i]);
@@ -119,7 +134,7 @@
   });
   var places = [];
   if (D.delivery && D.delivery.delivery !== false) zones.forEach(function (z, zi) {
-    z.places.forEach(function (p) { if (p.confirmed || TEST) places.push({ name: p.name, zip: p.zip, zone: zi }); });
+    z.places.forEach(function (p) { if (p.confirmed || TEST || DEMO) places.push({ name: p.name, zip: p.zip, zone: zi }); });
   });
 
   /* ---------------- Header / Navigation ---------------- */
@@ -212,6 +227,7 @@
     var open = inSlot && !closure, paused = !!(H.pause && H.pause.active);
     var ordering = open && !paused && plan.slots.length && n.min < Math.max(plan.cutoff.pickup, plan.cutoff.delivery), text, short;
     var curEnd = open ? plan.slots.filter(function (s) { return n.min >= s[0] && n.min < s[1]; })[0][1] : 0;
+    if (DEMO) return { open: false, ordering: false, day: n.day, now: n, plan: plan, short: "Vorschau", text: "Vorschau · Kein Bestellversand" };
     if (!LIVE && !TEST) {                                       // Eröffnung in Vorbereitung
       var od = OP.openingDate ? OP.openingDate.split("-") : null;
       short = "Eröffnung in Vorbereitung";
@@ -291,6 +307,7 @@
     var al = allergenHtml(it);
     if (it.pfand) al = '<span class="pfand-note">zzgl. ' + money(it.pfand) + " Pfand</span>" + al;
     else if (it.pfand === 0 && it.category === "getraenke") al = '<span class="pfand-note">ohne Pfand</span>' + al;
+    if (it.pfand === null && DEMO) al += '<span class="pfand-note">Pfand offen</span>';
     if (!it.orderable) al += '<span class="allergens allergens-check">' + PHONE_ONLY + "</span>";
     var lit = it.prices.filter(function (p) { return p.ml; }).length;
     var variants = it.prices.length > 1 || lit
@@ -453,9 +470,20 @@
   var itemDialog = $("#item-dialog"), itemForm = $("[data-item-form]"), cur = null, curQty = 1;
   swipeToClose(itemDialog, ".sheet-inner", isSheetMobile);
   function optPrice(o) { return o.price || 0; }
+  /* Mengen-Gruppen (type "count"): jede Option mit −/+; Auswahl wird als Liste von Indizes gespeichert
+     (z. B. [0, 0, 1] = 2 × Option 0, 1 × Option 1). total/totalByVariant = exakte Gesamtzahl, maxEach = Obergrenze je Option. */
+  function groupTotal(g, v) { return g.totalByVariant ? (g.totalByVariant[v] != null ? g.totalByVariant[v] : g.totalByVariant[g.totalByVariant.length - 1]) : (g.total || 0); }
+  function counts(gid) { return $$('[data-cnt^="' + gid + ':"]', itemForm).map(function (o) { return +o.value || 0; }); }
+  function setCount(gid, i, n) { var o = $('[data-cnt="' + gid + ":" + i + '"]', itemForm); if (o) { o.value = n; o.textContent = n; } }
+  function countSum(gid) { return counts(gid).reduce(function (a, b) { return a + b; }, 0); }
   function readSelection() {
     var sel = {};
-    cur.groups.forEach(function (gid) { sel[gid] = $$('input[data-g="' + gid + '"]:checked', itemForm).map(function (x) { return +x.value; }); });
+    cur.groups.forEach(function (gid) {
+      if (GROUPS[gid].type === "count") {
+        var arr = []; counts(gid).forEach(function (n, i) { for (var k = 0; k < n; k++) arr.push(i); });
+        sel[gid] = arr;
+      } else sel[gid] = $$('input[data-g="' + gid + '"]:checked', itemForm).map(function (x) { return +x.value; });
+    });
     return sel;
   }
   function variantIdx() { return +((itemForm.querySelector("input[name=variant]:checked") || {}).value || 0); }
@@ -476,10 +504,15 @@
     addBtn.setAttribute("aria-disabled", miss ? "true" : "false");
   }
   function unitOf(m) { var g = GROUPS[m.gid]; return m.n === 1 ? (g.unitOne || g.unit || "Option") : (g.unit || "Optionen"); }
-  // Pflichtauswahl (min), z. B. 4 Beläge bei der Party-Pizza
   function minMissing() {
     for (var i = 0; i < cur.groups.length; i++) {
-      var gid = cur.groups[i], g = GROUPS[gid]; if (!g.min) continue;
+      var gid = cur.groups[i], g = GROUPS[gid];
+      if (g.type === "count") {
+        var t = groupTotal(g, variantIdx()), sm = countSum(gid);
+        if (t && sm < t) return { gid: gid, n: t - sm };
+        continue;
+      }
+      if (!g.min) continue;
       var n = $$('input[data-g="' + gid + '"]:checked', itemForm).length;
       if (n < g.min) return { gid: gid, n: g.min - n };
     }
@@ -500,20 +533,31 @@
         (p.ml ? ' <small class="opt-codes">' + perLitre(p) + "</small>" : "") + '</span><span class="opt-price">' + money(p.price) + "</span></label>";
     }).join("");
     $("[data-item-opts]", itemForm).innerHTML = it.groups.map(function (gid) {
-      var g = GROUPS[gid], one = g.type === "one";
+      var g = GROUPS[gid], one = g.type === "one", cnt = g.type === "count", req = g.min || (cnt && (g.total || g.totalByVariant));
       // Zusatz-Kategorie als aufklappbarer Bereich; die Kopfzeile zeigt die aktuelle Auswahl
-      return '<details class="opt-group" data-group="' + gid + '"' + (g.min && !line ? " open" : "") + '><summary><span class="opt-sum-head"><span class="opt-sum-title">' + esc(g.label) + ((one && !g.optional) || g.min ? "" : " (optional)") + "</span>" +
-        (g.max ? ' <span class="opt-max" data-max-hint="' + gid + '">0 von ' + g.max + " gewählt</span>" : "") +
+      return '<details class="opt-group' + (cnt ? " opt-group-count" : "") + '" data-group="' + gid + '"' + ((g.open || req) && !line ? " open" : "") + '><summary><span class="opt-sum-head"><span class="opt-sum-title">' + esc(g.label) + (one || req ? "" : " (optional)") + "</span>" +
+        (g.max || req ? ' <span class="opt-max" data-max-hint="' + gid + '"></span>' : "") +
         '</span><span class="opt-sum-sel" data-sel-hint="' + gid + '"></span></summary><div class="opt-list" role="group" aria-label="' + esc(g.label) + '">' +
-        g.options.map(function (o, i) {
+        (g.previewOnly ? '<p class="fine">Vorschau · Preis noch zu bestätigen</p>' : "") +
+        (g.requires ? '<p class="fine" data-option-requirement="' + gid + '">Bitte zuerst zwei Inklusivsoßen wählen.</p>' : "") +
+        (g.clearLabel ? '<button type="button" class="btn-text" data-clear-choice="' + gid + '">' + esc(g.clearLabel) + '</button>' : "") +
+        (cnt ? g.options.map(function (o, i) {
+          var k = gid + ":" + i;
+          return '<div class="opt opt-count"><span>' + esc(o.name) + optCodes(o) + '</span><span class="opt-price" data-opt-price="' + k + '"></span>' +
+            '<div class="pill-qty pill-qty-sm" role="group" aria-label="Anzahl ' + esc(o.name) + '"><button type="button" data-cnt-minus="' + k + '" aria-label="' + esc(o.name) + ' weniger">−</button>' +
+            '<output data-cnt="' + k + '" aria-live="polite" value="0">0</output><button type="button" data-cnt-plus="' + k + '" aria-label="' + esc(o.name) + ' mehr">+</button></div></div>';
+        }).join("") + "</div></details>" : "") +
+        (cnt ? "" : g.options.map(function (o, i) {
           return '<label class="opt"><input type="' + (one ? "radio" : "checkbox") + '" name="g-' + gid + '" data-g="' + gid + '" value="' + i + '"' + (one && i === 0 ? " checked" : "") +
             "><span>" + esc(o.name) + optCodes(o) + '</span><span class="opt-price" data-opt-price="' + gid + ":" + i + '"></span></label>';
-        }).join("") + "</div></details>";
+        }).join("") + "</div></details>");
     }).join("");
     if (line) {                                          // bisherige Auswahl vorbelegen
       var vr = itemForm.querySelector('input[name=variant][value="' + line.v + '"]'); if (vr) vr.checked = true;
+      var previous = line.sel || {};
       it.groups.forEach(function (gid) {
-        var chosen = (line.sel && line.sel[gid]) || [];
+        var chosen = previous[gid] || [];
+        if (GROUPS[gid].type === "count") { chosen.forEach(function (i) { var o = $('[data-cnt="' + gid + ":" + i + '"]', itemForm); if (o) setCount(gid, i, (+o.value || 0) + 1); }); return; }
         $$('input[data-g="' + gid + '"]', itemForm).forEach(function (x) { x.checked = chosen.indexOf(+x.value) > -1; });
         if (GROUPS[gid].type === "one" && !chosen.length) { var f = $('input[data-g="' + gid + '"]', itemForm); if (f) f.checked = true; }
       });
@@ -524,6 +568,26 @@
   }
   function enforceMax() {
     if (!cur) return;
+    var v = variantIdx();
+    cur.groups.forEach(function (gid) {                    // Mengen-Gruppen: Gesamtzahl je Variante einhalten
+      var g = GROUPS[gid]; if (g.type !== "count") return;
+      var t = groupTotal(g, v), c = counts(gid), sm = c.reduce(function (a, b) { return a + b; }, 0);
+      var locked = g.requires && $$('input[data-g="' + g.requires.group + '"]:checked', itemForm).length < g.requires.min;
+      if (g.requires) {
+        $('[data-option-requirement="' + gid + '"]', itemForm).hidden = !locked;
+        if (locked && sm) { c = c.map(function (_, i) { setCount(gid, i, 0); return 0; }); sm = 0; }
+      }
+      for (var i = c.length - 1; t && sm > t && i >= 0; i--) { while (c[i] > 0 && sm > t) { c[i]--; sm--; } setCount(gid, i, c[i]); }
+      c.forEach(function (n, i) {
+        var plus = $('[data-cnt-plus="' + gid + ":" + i + '"]', itemForm), minus = $('[data-cnt-minus="' + gid + ":" + i + '"]', itemForm);
+        plus.disabled = !!locked || (t && sm >= t) || n >= (g.maxEach || 99); minus.disabled = n <= 0;
+      });
+      var hint = $('[data-max-hint="' + gid + '"]', itemForm);
+      if (hint) hint.textContent = t ? sm + " von " + t + " gewählt" : "";
+      var el = $('[data-sel-hint="' + gid + '"]', itemForm);
+      var parts = []; c.forEach(function (n, i) { if (n) parts.push(n + " × " + g.options[i].name); });
+      if (el) { el.textContent = parts.length ? parts.join(", ") : "keine Auswahl"; el.classList.toggle("is-empty", !parts.length); }
+    });
     cur.groups.forEach(function (gid) {
       var max = GROUPS[gid].max; if (!max) return;
       var boxes = $$('input[data-g="' + gid + '"]', itemForm);
@@ -533,13 +597,25 @@
       if (hint) hint.textContent = n + " von " + max + " gewählt";
     });
     cur.groups.forEach(function (gid) {                    // Auswahl in der zugeklappten Kopfzeile anzeigen
+      if (GROUPS[gid].type === "count") return;
       var names = $$('input[data-g="' + gid + '"]:checked', itemForm).map(function (b) { return GROUPS[gid].options[+b.value].name; });
       var el = $('[data-sel-hint="' + gid + '"]', itemForm);
-      if (el) { el.textContent = names.length ? names.join(", ") : "keine Auswahl"; el.classList.toggle("is-empty", !names.length); }
+      if (el) { el.textContent = names.length ? names.join(", ") : (GROUPS[gid].clearLabel || "keine Auswahl"); el.classList.toggle("is-empty", !names.length); }
     });
   }
   if (itemForm) {
     itemForm.addEventListener("change", function () { enforceMax(); updateItemPrice(); });
+    itemForm.addEventListener("click", function (e) {
+      var clear = e.target.closest("[data-clear-choice]");
+      if (clear) {
+        $$('input[data-g="' + clear.getAttribute("data-clear-choice") + '"]', itemForm).forEach(function (b) { b.checked = false; });
+        enforceMax(); updateItemPrice(); return;
+      }
+      var b = e.target.closest("[data-cnt-plus],[data-cnt-minus]"); if (!b || b.disabled) return;
+      var k = (b.getAttribute("data-cnt-plus") || b.getAttribute("data-cnt-minus")).split(":"), o = $('[data-cnt="' + k[0] + ":" + k[1] + '"]', itemForm);
+      setCount(k[0], +k[1], Math.max(0, (+o.value || 0) + (b.hasAttribute("data-cnt-plus") ? 1 : -1)));
+      enforceMax(); updateItemPrice();
+    });
     $("[data-qty-minus]", itemForm).addEventListener("click", function () { curQty = Math.max(1, curQty - 1); updateItemPrice(); });
     $("[data-qty-plus]", itemForm).addEventListener("click", function () { curQty = Math.min(MAXQ, curQty + 1); updateItemPrice(); });
     itemForm.addEventListener("submit", function (e) {
@@ -566,6 +642,7 @@
      und werden beim Schließen des Tabs bzw. über „Warenkorb leeren“ gelöscht.
      Eigene Schlüssel – getrennt von MINAR und anderen Websites. */
   var CART_KEY = "shahi-cart-v1", FORM_KEY = "shahi-form-v1", CART_TTL = (OP.cartHours || 12) * 3600 * 1000;
+  if (DEMO) { CART_KEY = "shahi-demo-cart-v1"; FORM_KEY = "shahi-demo-form-v1"; }
   var sess = {
     get: function (k) { try { return JSON.parse(sessionStorage.getItem(k)); } catch (e) { return null; } },
     set: function (k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* gesperrt */ } },
@@ -603,36 +680,40 @@
   window.SHAHI_REF = { generate: secureRefId, ym: berlinYM, chars: REF_CHARS };   // für automatisierte Tests
 
   /* Ungültige, doppelte oder nicht (mehr) freigegebene Auswahl entfernen */
-  function sanitizeSel(it, sel) {
+  function sanitizeSel(it, sel, v) {
     var out = {};
     it.groups.forEach(function (gid) {
       var g = GROUPS[gid], chosen = (sel && Array.isArray(sel[gid])) ? sel[gid] : [];
-      chosen = chosen.map(Number).filter(function (i, k, a) { return i >= 0 && i < g.options.length && Math.floor(i) === i && a.indexOf(i) === k; }).sort(function (a, b) { return a - b; });
-      if (g.type === "one") chosen = chosen.slice(0, 1);
-      if (g.max) chosen = chosen.slice(0, g.max);
-      out[gid] = chosen;
+      if (g.requires && (out[g.requires.group] || []).length < g.requires.min) chosen = [];
+      var counts = [], limit = g.type === "count" ? (g.maxEach || groupTotal(g, v)) : 1;
+      out[gid] = chosen.filter(function (i) {
+        if (!Number.isInteger(i) || i < 0 || i >= g.options.length) return false;
+        counts[i] = (counts[i] || 0) + 1;
+        return counts[i] <= limit;
+      }).sort(function (a,b) { return a-b; }).slice(0, g.type === "one" ? 1 : (g.max || groupTotal(g,v) || chosen.length));
     });
     return out;
   }
-  function selValid(it, sel) {
+  function selValid(it, sel, v) {
     return it.groups.every(function (gid) {
-      var g = GROUPS[gid], n = (sel[gid] || []).length;
-      return !((g.type === "one" && n !== 1) || (g.min && n < g.min));
+      var g = GROUPS[gid], n = (sel[gid] || []).length, total = groupTotal(g,v);
+      return !((g.type === "one" && n !== 1) || (g.min && n < g.min) || (total && total !== n));
     });
   }
   function loadCart() {
     var raw = store.get(CART_KEY), lines = [];
     if (raw && raw.t && Date.now() - raw.t < CART_TTL) {
-      lines = raw.lines || [];
+      lines = Array.isArray(raw.lines) ? raw.lines : [];
       if (raw.ref && REF_RE.test(raw.ref.id) && /^\d{6}$/.test(raw.ref.ym)) ref = { id: raw.ref.id, ym: raw.ref.ym };
     }
     else if (raw) lsDel(CART_KEY);
     var out = [];
     lines.forEach(function (l) {
+      if (!l || !Number.isInteger(l.v) || !Number.isInteger(l.qty)) return;
       var it = itemById[l.id];
       if (!it || !it.orderable || !it.prices[l.v] || !(l.qty > 0)) return;
-      var sel = sanitizeSel(it, l.sel);
-      if (!selValid(it, sel)) return;
+      var sel = sanitizeSel(it, l.sel, l.v);
+      if (!selValid(it, sel, l.v)) return;
       var line = { _id: it._id, nr: it.nr, name: it.name, v: l.v, sel: sel, qty: Math.min(MAXQ, Math.floor(l.qty)), note: clean(l.note, 120) };
       line.key = lineKey(it, line.v, line.sel, line.note);
       var twin = out.filter(function (x) { return x.key === line.key; })[0];          // doppelte Positionen zusammenführen
@@ -663,11 +744,20 @@
     var it = itemById[l._id], v = l.v, unit = it.prices[v].price, details = [];
     if (it.prices[v].label) details.push({ k: "Variante", t: it.prices[v].label });
     it.groups.forEach(function (gid) {
-      var g = GROUPS[gid], chosen = (l.sel[gid] || []).map(function (i) { return g.options[i]; }).filter(Boolean);
-      chosen.forEach(function (o) { unit += optPrice(o); });
-      chosen = chosen.filter(function (o) { return !o.neutral; });   // z. B. „ohne Beilage“ nicht extra aufführen
-      if (!chosen.length) return;
-      details.push({ k: g.short || g.label, t: chosen.map(function (o) { var p = optPrice(o); return o.name + (p ? " (+" + money(p) + ")" : ""); }).join(", ") });
+      var g = GROUPS[gid];
+      if (g.requires && (l.sel[g.requires.group] || []).length < g.requires.min) return;
+      var chosen = (l.sel[gid] || []).map(function (i) { return g.options[i]; }).filter(Boolean);
+      if (!chosen.length) { if (g.clearLabel) details.push({ k: g.short || g.label, t: g.clearLabel }); return; }
+      if (g.type === "count") {                         // Mengen zusammenfassen: „2 × BBQ Soße (+2,40 €)“
+        var cnt = {}; (l.sel[gid] || []).forEach(function (i) { if (g.options[i]) cnt[i] = (cnt[i] || 0) + 1; });
+        details.push({ k: g.short || g.label, t: Object.keys(cnt).sort(function (a, b) { return a - b; }).map(function (i) {
+          var o = g.options[i], p = optPrice(o) * cnt[i]; unit += p; return cnt[i] + " × " + o.name + (p ? " (+" + money(p) + ")" : "");
+        }).join(", ") });
+        return;
+      }
+      details.push({ k: g.short || g.label, t: chosen.map(function (o) {
+        var p = optPrice(o); unit += p; return o.name + (p ? " (+" + money(p) + ")" : "");
+      }).join(", ") });
     });
     if (l.note && l.note.trim()) details.push({ k: "Hinweis", t: l.note.trim() });
     return { it: it, qty: l.qty, unit: unit, total: unit * l.qty, pfandUnit: it.pfand || 0, pfand: (it.pfand || 0) * l.qty, details: details, tax: taxUnit(it, unit) };
@@ -713,7 +803,9 @@
   }
   function addToCart(it, v, sel, qty, note) {
     if (!it.orderable) { toast(PHONE_ONLY); return; }
-    sel = sanitizeSel(it, sel); note = clean(note, 120);
+    sel = sanitizeSel(it, sel, v);
+    if (!selValid(it, sel, v)) { toast("Bitte Auswahl vervollständigen"); return; }
+    note = clean(note, 120);
     var key = lineKey(it, v, sel, note);
     var ex = cart.filter(function (l) { return l.key === key; })[0];
     if (ex) ex.qty = Math.min(MAXQ, ex.qty + qty);
@@ -726,7 +818,9 @@
   }
   function replaceLine(line, v, sel, qty, note) {
     var it = itemById[line._id];
-    sel = sanitizeSel(it, sel); note = clean(note, 120);
+    sel = sanitizeSel(it, sel, v);
+    if (!selValid(it, sel, v)) { toast("Bitte Auswahl vervollständigen"); return; }
+    note = clean(note, 120);
     var key = lineKey(it, v, sel, note);
     var twin = cart.filter(function (l) { return l !== line && l.key === key; })[0];
     if (twin) { twin.qty = Math.min(MAXQ, twin.qty + qty); cart.splice(cart.indexOf(line), 1); }   // keine doppelten Positionen
@@ -784,7 +878,7 @@
   function deliveryPossible() { return D.delivery && D.delivery.delivery !== false && places.length > 0; }
   function modeAvailable(m) {
     if (m === "Lieferung" && !deliveryPossible()) return false;
-    if (TEST) return true;
+    if (TEST || DEMO) return true;
     if (!ORDERING_ON) return false;
     var s = status();
     if (!s.open || s.paused) return false;
@@ -902,7 +996,7 @@
     var lead = (H.lead && H.lead[k]) || 30, raster = H.slot || 15, grp = [];
     var start = Math.ceil((n.min + lead) / raster) * raster;
     var opts = ['<option value="asap">So schnell wie möglich</option>'];
-    if (TEST) {                                              // Test: die nächsten vier Stunden wählbar
+    if (TEST || DEMO) {                                      // Test: die nächsten vier Stunden wählbar
       for (var x = start; x < Math.min(start + 240, 24 * 60); x += raster) grp.push(fmtMin(x));
     } else if (modeAvailable(m)) {
       var latest = Math.min(H.latestWish && H.latestWish[k] ? toMin(H.latestWish[k]) : plan.lastClose, plan.lastClose);
@@ -948,7 +1042,7 @@
   }
   function buildMessage() {
     var o = orderData(), t = o.t, L = [];
-    if (TEST) L.push("*** TESTBESTELLUNG – bitte nicht zubereiten ***", "");
+    if (TEST || DEMO) L.push("*** TESTBESTELLUNG – bitte nicht zubereiten ***", "");
     L.push(R.name.toUpperCase() + " – BESTELLUNG", "", "Bestellreferenz: " + o.ref, "Bestellart: " + o.mode, "Name: " + o.name, "Telefon: " + o.phone);
     if (o.delivery) L.push("Lieferadresse: " + o.address);
     L.push("Wunschzeit: " + o.when, "", "BESTELLUNG", "");
@@ -966,7 +1060,7 @@
       (CASH_ONLY ? " und die Bezahlung bar bei " + (o.delivery ? "Lieferung" : "Abholung") + " erfolgt." : "."));
     return plain(L.join("\n"));
   }
-  var waUrl = function (msg) { return "https://wa.me/" + ORDER_WA + "?text=" + encodeURIComponent(msg); };
+  var waUrl = function (msg) { if (DEMO) return ""; return "https://wa.me/" + ORDER_WA + "?text=" + encodeURIComponent(msg); };
   var LONG_MSG = OP.messageWarnLength || 3500;
   var bonDialog = $("#bon-dialog"), bonMsg = "";
   function renderBon(alertMsg) {
@@ -989,11 +1083,15 @@
       now.toLocaleTimeString("de-DE", { timeZone: H.timezone, hour: "2-digit", minute: "2-digit" }) + " Uhr · Übersicht, keine Bestätigung";
     bonMsg = buildMessage();
     var send = $("[data-bon-send]", bonDialog);
-    send.href = waUrl(bonMsg); send.setAttribute("aria-disabled", "false");
+    if (DEMO) {
+      send.removeAttribute("href"); send.hidden = true;
+      $("[data-bon-stamp]", bonDialog).textContent = "VORSCHAU · Keine Bestellung · Kein Versand";
+      alertMsg = "Kein Versand in der Vorschau. Sie können den Bon drucken oder die Auswahl ändern.";
+    } else { send.href = waUrl(bonMsg); send.setAttribute("aria-disabled", "false"); }
     if (!alertMsg && bonMsg.length > LONG_MSG) alertMsg = "Ihre Bestellung ist sehr umfangreich. Sollte WhatsApp die Nachricht nicht vollständig übernehmen, nutzen Sie bitte „Bestelltext kopieren“ und fügen Sie ihn in WhatsApp ein – oder bestellen Sie telefonisch unter " + R.phoneDisplay + ".";
     var al = $("[data-bon-alert]", bonDialog); al.hidden = !alertMsg; al.textContent = alertMsg || "";
     $("[data-bon-opened]", bonDialog).hidden = true;
-    $("[data-new-order]", bonDialog).hidden = true;
+    $("[data-new-order]", bonDialog).hidden = !DEMO;
   }
   function toSummary() {
     triedSend = true; refresh();
@@ -1003,6 +1101,15 @@
     renderBon(); openDialog(bonDialog);
   }
 
+  if (linesEl && DEMO) {
+    var demoNote = $(".order-note");
+    demoNote.innerHTML = '<strong>Vorschau ohne Versand</strong> · Lieferorte, Menüauswahl und Pfand sind vorläufig. <a href="?demo=0">Vorschau verlassen</a>';
+    $$(".bon-commit, .bon-privacy, [data-bon-copy], [data-bon-send]", bonDialog).forEach(function (el) { el.hidden = true; });
+    $(".bon-links", bonDialog).childNodes.forEach(function (node) {
+      if (node.previousSibling && node.previousSibling.matches && node.previousSibling.matches("[data-bon-copy]") && node.nodeType === 3) node.textContent = "";
+    });
+    $(".bon-title", bonDialog).textContent = "Vorschau Ihrer Bestellung";
+  }
   if (linesEl && TEST) {
     var testNr = "+" + ORDER_WA.replace(/^49/, "49 ");
     var tb = document.createElement("p"); tb.className = "test-banner"; tb.setAttribute("role", "note");
@@ -1016,7 +1123,7 @@
       var z = zones[p.zone];
       return '<option value="' + esc(p.name) + '">' + esc(p.name) + " (ab " + money(z.minOrder) + ", Lieferkosten " + money(z.fee) + ")</option>";
     }).join("");                                         // nur bestätigte Liefergebiete – kein „anderer Ort“
-    var saved = sess.get(FORM_KEY) || {};
+    var saved = sess.get(FORM_KEY) || (DEMO ? { name: "Testgast", phone: "0000000000", address: "Musterstraße 1" } : {});
     ["name", "phone", "address", "address2", "place", "note"].forEach(function (k) { if (saved[k]) F[k].value = saved[k]; });
     if (F.place.selectedIndex < 0) F.place.value = "";
     if (saved.mode) $$("[data-mode]").forEach(function (r) { r.checked = r.value === saved.mode; });
@@ -1077,6 +1184,7 @@
     });
     /* Bestelltext kopieren – Ausweg bei sehr langen Nachrichten oder ohne WhatsApp auf diesem Gerät */
     $("[data-bon-copy]", bonDialog).addEventListener("click", function () {
+      if (DEMO) return;
       var now = buildMessage(); if (now !== bonMsg) { renderBon("Ihre Übersicht wurde aktualisiert. Bitte prüfen und erneut kopieren."); return; }
       copyText(now, $(".bon-actions", bonDialog), "Bestelltext kopiert – in WhatsApp einfügen und an " + R.whatsappDisplay + " senden", "Kopieren nicht möglich – bitte telefonisch bestellen");
     });
@@ -1084,6 +1192,7 @@
     /* „Weiter zu WhatsApp“: unmittelbar vorher erneut prüfen (Uhrzeit, Öffnungsstatus, Angaben).
        Hat sich etwas geändert, wird die Übersicht aktualisiert statt eine veraltete Nachricht zu öffnen. */
     $("[data-bon-send]", bonDialog).addEventListener("click", function (e) {
+      if (DEMO) { e.preventDefault(); return; }
       var before = bonMsg; refresh();
       var p = problems();
       if (p.length) {
@@ -1132,7 +1241,7 @@
         '<button class="icon-btn sheet-close" type="button" data-close aria-label="Schließen">×</button></div>' +
         '<ul class="drink-list">' + drinks.map(function (d) {
           return '<li class="drink" data-drink="' + d._id + '"><div class="drink-name">' + esc(d.name) +
-            '<small class="drink-pfand">' + (d.pfand ? "zzgl. " + money(d.pfand) + " Pfand" : "ohne Pfand") + "</small>" +
+            '<small class="drink-pfand">' + (d.pfand === null ? "Pfand offen" : d.pfand ? "zzgl. " + money(d.pfand) + " Pfand" : "ohne Pfand") + "</small>" +
             '<span class="drink-added" data-added hidden></span></div>' +
             '<div class="drink-sizes">' + d.prices.map(function (p, i) {
               return '<button type="button" class="drink-size" data-v="' + i + '">' + (p.label ? esc(p.label) + " · " : "") + money(p.price) + "</button>";

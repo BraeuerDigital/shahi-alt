@@ -11,7 +11,7 @@ Ausgabe in public/assets/logo/:
   shahi-emblem.svg           nur Emblem (Bestellübersicht/Bon)
   shahi-wordmark.svg         nur Schriftzug
   halbmond-stern.svg         Halbmond mit Stern
-  favicon.svg                Emblem (wie MINAR)
+  Favicon separat pflegen (S aus dem SHAHI-Schriftzug)
 
 Ausführen: python3 tools/logo/compose.py && node tools/build.mjs
 """
@@ -41,7 +41,6 @@ def svg(vb,body,title):
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}" role="img" aria-label="{title}"><title>{title}</title>{defs}{body}</svg>\n'
 open(os.path.join(OUT,'shahi-logo.svg'),'w').write(svg("160 10 1170 900", emblem+word+moon, "SHAHI Küche – Logo"))
 open(os.path.join(OUT,'shahi-emblem.svg'),'w').write(svg(f"{cx-r-6} {cy-r-6} {2*r+12} {463-(cy-r-6)+60}", emblem, "SHAHI Küche – Emblem"))
-open(os.path.join(OUT,'favicon.svg'),'w').write(svg(f"{cx-r-6} {cy-r-6} {2*r+12} {463-(cy-r-6)+60}", emblem, "SHAHI Küche – Emblem"))
 open(os.path.join(OUT,'shahi-wordmark.svg'),'w').write(svg("200 515 1130 385", word, "SHAHI Küche"))
 open(os.path.join(OUT,'halbmond-stern.svg'),'w').write(svg("1010 55 200 200", moon, "Halbmond und Stern"))
 

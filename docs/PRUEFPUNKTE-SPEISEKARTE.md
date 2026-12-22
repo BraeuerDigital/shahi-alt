@@ -1,15 +1,21 @@
 # Offene Prüfpunkte der Speisekarte
 
 Automatisch erzeugt von `node tools/build.mjs` aus `public/assets/js/menu-data.js` – nicht von Hand bearbeiten.
-58 Punkte, davon 18 sperrend.
+64 Punkte, davon 24 sperrend.
 
 **Sperrend** = im Normalbetrieb online nicht bestellbar („gerne telefonisch“), bis der Betreiber den Punkt bestätigt und der Eintrag `checks` beim Gericht bzw. bei der Optionsgruppe gelöscht ist.
 
 | Gericht / Gruppe | Feld | Hinweis | sperrend |
 |---|---|---|---|
-| Optionsgruppe „Beilage dazu“ (burger-beilage) | optionen | Der Block „Extra Zusatz“ steht im Flyer direkt unter den Burgern. Bitte bestätigen, dass Pommes/Wedges (+3,50 €) für alle Burger 20–39 gelten. | ja |
-| Optionsgruppe „Extra Zusatz“ (burger-extras) | optionen | Gültigkeit der Extras für alle Burger 20–39 bestätigen. Im Flyer stehen für die Extras keine Allergen-/Zusatzstoffkennzeichnungen (z. B. Spiegelei, Käse, Käsespätzle) – bitte ergänzen. | ja |
-| Optionsgruppe „Vier Beläge nach Wahl“ (partypizza-belaege) | optionen | Der Flyer nennt „vier Beläge nach Wahl“, aber keine Belagliste. Vorschlag: Beläge aus der Pizzakarte ohne Fisch/Meeresfrüchte (Nr. 136 ist nicht mit D gekennzeichnet). Liste und Kennzeichnung (z. B. Oliven „9“) bitte bestätigen. | ja |
+| Optionsgruppe „Beilage“ (burger-beilage) | optionen | Der Block „Extra Zusatz“ steht im Flyer direkt unter den Burgern. Bitte bestätigen, dass Pommes/Wedges (+3,50 €) für alle Burger 20–39 gelten. | ja |
+| Optionsgruppe „Weitere Burger-Extras“ (burger-extras) | optionen | Gültigkeit der Extras für alle Burger 20–39 bestätigen. Im Flyer stehen für die Extras keine Allergen-/Zusatzstoffkennzeichnungen (z. B. Spiegelei, Käse, Käsespätzle) – bitte ergänzen. | ja |
+| Optionsgruppe „Burger“ (platte-burger) | optionen | Je nach Plattengröße zwei oder vier frei kombinierbare Burger bestätigen. | ja |
+| Optionsgruppe „Bis zu 4 Beläge inklusive“ (partypizza-belaege) | optionen | Der Flyer nennt „vier Beläge nach Wahl“, aber keine Belagliste. Vorschlag: Beläge aus der Pizzakarte ohne Fisch/Meeresfrüchte (Nr. 136 ist nicht mit D gekennzeichnet). Liste und Kennzeichnung (z. B. Oliven „9“) bitte bestätigen. | ja |
+| Optionsgruppe „Weitere Burger-Extras“ (burger-vegetarisch) | optionen | Gültigkeit der Extras für alle Burger 20–39 bestätigen. Im Flyer stehen für die Extras keine Allergen-/Zusatzstoffkennzeichnungen (z. B. Spiegelei, Käse, Käsespätzle) – bitte ergänzen. | ja |
+| Optionsgruppe „Soßen inklusive“ (platte-sossen) | optionen | Zwei bzw. vier Inklusivsoßen und verfügbare Sorten bestätigen. | ja |
+| Optionsgruppe „Soße im Döner – bis zu 2 inklusive“ (doener-sosse) | optionen | Bis zu zwei Soßen im Gericht und die sieben Sorten bestätigen. | ja |
+| Optionsgruppe „Weitere Soßen im Döner (Aufpreis)“ (doener-extra-im) | optionen | Aufpreis im Döner zum jeweiligen Dippreis bestätigen. | ja |
+| Optionsgruppe „Extra“ (ueberb-extra) | optionen | Weichkäse ist im Shahi-Flyer nicht als Extra ausgepreist. Vorschau 1,00 € wie bei Minar. Preis und Kennzeichnung bestätigen. | ja |
 | Nr. 06 Casa Nova | allergene | Enthält laut Beschreibung Mozzarella, ist aber nicht mit G (Milch) gekennzeichnet. |  |
 | Nr. 09 Schwäbischer Teller | allergene | Enthält laut Beschreibung Ei und Käse, ist aber nicht mit C (Ei) und G (Milch) gekennzeichnet. |  |
 | Nr. 10 Chicken Salat | allergene | Im Flyer ohne Kennzeichnung. |  |

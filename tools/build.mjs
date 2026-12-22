@@ -19,6 +19,7 @@
    Preise und Gerichte werden zur Laufzeit aus assets/js/menu-data.js gelesen –
    dafür ist kein Build nötig (er schadet aber nicht und prüft die Daten).
    ===================================================================== */
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
@@ -40,7 +41,8 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 const MAPS = esc(R.mapsUrl || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(`${R.name}, ${R.street}, ${R.zip} ${R.city}`));
 const TEL = `tel:${R.phoneLink}`;
 const WA = `https://wa.me/${R.whatsappNumber}`;
-const CSS_VERSION = Date.now().toString(36);
+const CSS_VERSION = ["css/styles.css", "js/menu-data.js", "js/app.js", "js/fx.js", "js/logo-anim.js", "logo/favicon.svg", "logo/favicon-32.png", "logo/apple-touch-icon.png"]
+  .reduce((hash, file) => hash.update(fs.readFileSync(path.join(ROOT, "assets", file))), createHash("sha256")).digest("hex").slice(0, 12);
 const euro = (e) => new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(e).replace(/\u00a0/g, " ");
 const euroShort = (e) => (Number.isInteger(e) ? e + " €" : euro(e));
 /* Platzhalter für fehlende Betreiberangaben (gut sichtbar, nie erfunden) */
@@ -51,7 +53,8 @@ const ph = (v, label) => (v ? esc(v) : `<span class="ph">[${esc(label)} – vom 
   const errors = [], ids = new Set(), nrs = new Set(), cats = new Set(CATS.map((c) => c.id));
   const L = D.legend, codeOk = (c) => /^\d+$/.test(c) ? L.additives[c] : L.allergens[c];
   for (const [gid, g] of Object.entries(D.optionGroups)) {
-    if (g.type !== "one" && g.type !== "many") errors.push(`Optionsgruppe ${gid}: type muss "one" oder "many" sein`);
+    if (!["one", "many", "count"].includes(g.type)) errors.push(`Optionsgruppe ${gid}: unbekannter Typ`);
+    if (g.type === "count" && !g.maxEach && !g.totalByVariant) errors.push(`${gid}: Mengenbegrenzung fehlt`);
     (g.options || []).forEach((o) => {
       if (o.price != null && !(o.price >= 0)) errors.push(`Optionsgruppe ${gid}/${o.name}: Preis ungültig`);
       String(o.codes || "").split(",").filter(Boolean).forEach((c) => { if (!codeOk(c.trim())) errors.push(`Optionsgruppe ${gid}/${o.name}: Kennzeichnung ${c} nicht in der Legende`); });
@@ -67,6 +70,11 @@ const ph = (v, label) => (v ? esc(v) : `<span class="ph">[${esc(label)} – vom 
     if (!it.name) errors.push(`${w}: Name fehlt`);
     (it.prices || []).forEach((p) => { const v = Array.isArray(p) ? p[1] : p; if (!(v > 0) || Math.round(v * 100) !== Math.round(v * 1000) / 10) errors.push(`${w}: Preis ${v} ungültig`); });
     (it.opts || []).forEach((g) => { if (!D.optionGroups[g]) errors.push(`${w}: unbekannte Optionsgruppe ${g}`); });
+    for (const [pos, id] of (it.opts || []).entries()) {
+      const group = D.optionGroups[id];
+      if (group?.requires && !it.opts.slice(0, pos).includes(group.requires.group)) errors.push(`${w}: Voraussetzung für ${id} fehlt`);
+      if (group?.totalByVariant && group.totalByVariant.length !== it.prices.length) errors.push(`${w}: Mengen für ${id} unvollständig`);
+    }
     String(it.codes || "").split(",").filter(Boolean).forEach((c) => { if (!codeOk(c.trim())) errors.push(`${w}: Kennzeichnung ${c} nicht in der Legende`); });
   });
   D.delivery.zones.forEach((z) => { if (!(z.minOrder >= 0) || !(z.fee >= 0)) errors.push(`Lieferzone ${z.name}: Werte ungültig`); });
@@ -97,7 +105,7 @@ const cashOnly = Array.isArray(PAY.methods) && PAY.methods.length === 1 && /^bar
 const payKnown = Array.isArray(PAY.methods) && PAY.methods.length > 0;
 const payText = cashOnly ? "Zahlung ausschließlich bar bei Abholung oder Lieferung – keine Onlinezahlung."
   : payKnown ? `Zahlung: ${esc(PAY.note || PAY.methods.join(", "))} – keine Onlinezahlung über die Website.`
-  : "Die Zahlungsarten geben wir zur Eröffnung bekannt – eine Zahlung über die Website gibt es nicht.";
+  : "Die Zahlungsarten geben wir zur Eröffnung bekannt. Eine Onlinezahlung ist nicht vorgesehen.";
 const taxNote = TX.status === "bestaetigt" && TX.smallBusiness === true ? "Alle Preise sind Endpreise in Euro; gemäß § 19 UStG wird keine Umsatzsteuer berechnet."
   : TX.status === "bestaetigt" && TX.smallBusiness === false ? "Alle Preise in Euro inkl. gesetzlicher Umsatzsteuer."
   : "Alle Preise sind Endpreise in Euro.";
@@ -199,7 +207,7 @@ function footer(root) {
     <div class="footer-bottom">
       <div class="container footer-bottom-inner">
         <p>© <span data-year>2026</span> ${esc(R.name)} · ${esc(R.cityShort)}</p>
-        <p><a href="${root}impressum.html">Impressum</a> · <a href="${root}datenschutz.html">Datenschutz</a> · <a href="${root}bestellinformationen.html">Bestellinfos</a> · <a href="${root}allergene.html">Allergene</a></p>
+        <p class="footer-legal"><a href="${root}impressum.html">Impressum</a> · <a href="${root}datenschutz.html">Datenschutz</a> · <a href="${root}bestellinformationen.html">Bestellinfos</a> · <a href="${root}widerruf.html">Widerruf</a> · <a href="${root}allergene.html">Allergene</a></p>
         <p class="footer-credit"><span>Webauftritt von</span> <a class="credit-link" href="https://braeuer.digital" target="_blank" rel="noopener">Bräuer.Digital</a></p>
       </div>
     </div>
@@ -264,7 +272,7 @@ const HOW_TEXT = (root) => `<p>Sie stellen Ihre Bestellung auf unserer Website z
                 <li><strong>Korrigieren:</strong> Bis zum Absenden jederzeit hier im Warenkorb oder über „Zurück und ändern“ in der Bestellübersicht.</li>
                 <li><strong>Vertragssprache:</strong> Deutsch.</li>
                 <li><strong>Speichern:</strong> Die Website selbst speichert keine Bestellungen. Ihre Bestellung bleibt als Nachricht in Ihrem WhatsApp-Chat mit uns erhalten; die Bestellübersicht können Sie vorher drucken oder als PDF speichern.</li>
-                <li><strong>Rechtstexte:</strong> <a href="${root}bestellinformationen.html">Bestell- und Verbraucherinformationen</a> · <a href="${root}impressum.html">Impressum</a> · <a href="${root}datenschutz.html">Datenschutzerklärung</a></li>
+
               </ul>`;
 const orderMainHtml = (root) => `        <div class="order-main">
           <div class="order-note" role="note"><strong>Vor dem Bestellen:</strong> ${payText} Lieferung nur in die <a href="${root}lieferservice.html">aufgeführten Liefergebiete</a> mit Mindestbestellwert und Liefergebühr je Gebiet. Bestellungen nur während der Öffnungszeiten ${cutSentence}${restLower ? ", " + restLower : ""}. Ein Vertrag kommt erst durch die persönliche Annahme von ${esc(R.name)} zustande.</div>
@@ -322,10 +330,11 @@ const orderMainHtml = (root) => `        <div class="order-main">
               <p>${FRESH_TEXT}</p>
             </div>
 
-            <details class="order-info" open>
+            <details class="order-info">
               <summary>So funktioniert Ihre Bestellung</summary>
               ${HOW_TEXT(root)}
             </details>
+            <p class="order-info-links"><a href="${root}bestellinformationen.html">Bestellinformationen</a> · <a href="${root}widerruf.html">Widerruf &amp; Verbraucherrechte</a> · <a href="${root}impressum.html">Impressum</a> · <a href="${root}datenschutz.html">Datenschutz</a></p>
 
             <p class="cart-closed" data-cart-closed hidden></p>
             <div class="checkout-bar">
@@ -357,6 +366,15 @@ const bonDialogHtml = (root) => `<dialog class="bon-dialog" id="bon-dialog" aria
         </article>
         <div class="bon-actions">
           <p class="bon-alert" data-bon-alert role="alert" hidden></p>
+          <details class="bon-terms" open>
+            <summary class="bon-terms-title">Bestellbedingungen auf einen Blick</summary>
+            <ul>
+              <li>${payText}</li>
+              <li>Liefergebühr und Pfand werden separat ausgewiesen. Für den Mindestbestellwert zählt der Warenwert.</li>
+              <li>Die Wunschzeit ist unverbindlich. Wir bestätigen die Uhrzeit persönlich per WhatsApp.</li>
+            </ul>
+          </details>
+          <p class="bon-terms-more"><a href="${root}bestellinformationen.html" target="_blank" rel="noopener">Bestellinformationen</a> · <a href="${root}widerruf.html" target="_blank" rel="noopener">Widerruf &amp; Verbraucherrechte</a></p>
           <p class="bon-commit" id="bon-commit"><strong>Wichtig:</strong> „Weiter zu WhatsApp“ öffnet nur Ihre vorbereitete Bestellnachricht. Erst wenn Sie diese in WhatsApp selbst absenden, wird Ihre Bestellung an ${esc(R.name)} übermittelt. Mit dem Absenden geben Sie nach dem vorgesehenen Bestellmodell eine verbindliche, zahlungspflichtige Bestellung ab. Ein Vertrag kommt erst zustande, wenn ${esc(R.name)} Ihre Bestellung ausdrücklich annimmt.</p>
           <a class="btn btn-whatsapp btn-lg btn-block" href="#" target="_blank" rel="noopener" aria-describedby="bon-commit" data-bon-send>${I.wa}Weiter zu WhatsApp</a>
           <p class="bon-opened" data-bon-opened role="status" hidden>WhatsApp wurde geöffnet. Ihre Bestellung wird erst übermittelt, wenn Sie die Nachricht dort absenden; ein Vertrag kommt erst mit unserer ausdrücklichen Annahme zustande. Ein erneutes Öffnen verwendet dieselbe Bestellreferenz.</p>
@@ -400,9 +418,9 @@ function page({ file, title, desc, active, body, dialog = false, bodyClass = "" 
   <meta name="description" content="${esc(desc)}">
   <meta name="robots" content="${ROBOTS}">
   <meta name="theme-color" content="#151A0E">
-  <link rel="icon" href="${root}assets/logo/favicon.svg" type="image/svg+xml">
-  <link rel="icon" href="${root}assets/logo/favicon-32.png" sizes="32x32" type="image/png">
-  <link rel="apple-touch-icon" href="${root}assets/logo/apple-touch-icon.png">
+  <link rel="icon" href="${root}assets/logo/favicon-32.png?v=${CSS_VERSION}" sizes="32x32" type="image/png">
+  <link rel="icon" href="${root}assets/logo/favicon.svg?v=${CSS_VERSION}" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="${root}assets/logo/apple-touch-icon.png?v=${CSS_VERSION}">
   <link rel="stylesheet" href="${root}assets/css/styles.css?v=${CSS_VERSION}">
 </head>
 <body class="${bodyClass}" data-page="${active}">
@@ -484,8 +502,20 @@ const built = [];
 const catImg = (c, root = "../") => c.img ? `${root}assets/images/${c.img}` : "";
 
 /* ===================== Startseite ===================== */
-/* Galerie wie MINAR – mit den eigenen SHAHI-Illustrationen, bis Fotos der Gerichte vorliegen */
-const GALLERY = ["burger", "doener", "indisch", "salate", "schnitzel"];
+// Beispielfotos aus dem Schwesterbetrieb. Keine fremden Gasträume zeigen.
+const GALLERY = [
+  ["burger.jpg", "Burger mit Salat und Tomate", "burger"],
+  ["doenerteller-sm.jpg", "Dönerteller mit Wedges und Salat", "doener"],
+  ["curry-reis-sm.jpg", "Curry mit Reis", "indisch"],
+  ["salat-sm.jpg", "Bunter Salat", "salate"],
+  ["burger-pommes-sm.jpg", "Pommes zum Burger", "potatoes"]
+];
+for (const [img, alt, id] of GALLERY) {
+  const cat = CATS.find(c => c.id === id);
+  cat.img = id === "burger" ? "burger-sm.jpg" : img;
+  cat.imgAlt = "Beispielbild · " + alt;
+  cat.photo = true;
+}
 built.push(page({
   file: "index.html", active: "start", bodyClass: "page-home",
   title: `${R.name} · Biberach – Lieferservice & Abholung`,
@@ -537,10 +567,10 @@ built.push(page({
             <p class="eyebrow">Aus unserer Küche</p>
             <h2 class="h-red">Frisch auf den Teller</h2>
           </div>
-          <p class="fine gallery-note">Illustrationen – keine Produktfotos.</p>
+          <p class="fine gallery-note">Fotos zeigen Servierbeispiele.</p>
         </div>
         <div class="gallery">
-          ${GALLERY.map((cat, i) => { const c = CATS.find((x) => x.id === cat); return `<a class="gallery-item is-illu${i === 0 ? " gallery-item-lg" : ""} reveal" href="${root}speisekarte/${c.slug}.html"><img src="${catImg(c, root)}" alt="${esc(c.imgAlt)}" loading="lazy" decoding="async"><span class="gallery-cap">${esc(c.name)}${I.arrow}</span></a>`; }).join("\n          ")}
+          ${GALLERY.map(([img, alt, cat], i) => { const c = CATS.find((x) => x.id === cat); return `<a class="gallery-item${i === 0 ? " gallery-item-lg" : ""} reveal" href="${root}speisekarte/${c.slug}.html"><img src="${root}assets/images/${img}" alt="${esc(alt)}" loading="lazy" decoding="async"><span class="gallery-cap">${esc(c.name)}${I.arrow}</span></a>`; }).join("\n          ")}
         </div>
       </div>
     </section>
@@ -601,7 +631,7 @@ built.push(page({
           ${CATS.map((c) => `<section class="menu-cat" id="${c.slug}" aria-labelledby="h-${c.slug}">
             <header class="menu-cat-head">
               <div><h2 class="h-red" id="h-${c.slug}">${esc(c.name)}</h2>${c.desc ? `<p class="fine">${esc(c.desc)}</p>` : ""}</div>
-              ${c.img ? `<img class="menu-cat-img is-illu" src="${catImg(c)}" alt="${esc(c.imgAlt || c.name)}" loading="lazy" decoding="async">` : ""}
+              ${c.img ? `<img class="menu-cat-img${c.photo ? "" : " is-illu"}" src="${catImg(c)}" alt="${esc(c.imgAlt || c.name)}" loading="lazy" decoding="async">` : ""}
             </header>
             <div class="menu-items" data-menu-list="${c.id}"></div>
           </section>`).join("\n          ")}
@@ -631,7 +661,7 @@ CATS.forEach((c, i) => {
           ${I.search}<input id="q" name="q" type="search" placeholder="Ganze Speisekarte durchsuchen …" autocomplete="off">
             </form>
           </div>
-          ${c.img ? `<figure class="cat-head-img is-illu"><img src="${catImg(c)}" alt="${esc(c.imgAlt || c.name)}" width="720" height="540" decoding="async"><figcaption>Illustration – kein Produktfoto.</figcaption></figure>` : ""}
+          ${c.img ? `<figure class="cat-head-img${c.photo ? "" : " is-illu"}"><img src="${catImg(c)}" alt="${esc(c.imgAlt || c.name)}" width="720" height="540" decoding="async"><figcaption>Illustration – kein Produktfoto.</figcaption></figure>` : ""}
         </div>
       </div>
     </section>
@@ -796,7 +826,7 @@ built.push(page({
       <h2>Verbraucherstreitbeilegung</h2><p>${ph(R.disputeResolution, "Angabe nach § 36 VSBG, soweit erforderlich – rechtlich zu prüfen")}</p>
       ${R.responsibleContent ? `<h2>Verantwortlich für den Inhalt</h2><p>${esc(R.responsibleContent)}</p>` : ""}
       <h2>Webdesign</h2><p><a href="https://braeuer.digital" target="_blank" rel="noopener">Bräuer.Digital</a></p>
-      <h2>Bildnachweis</h2><p>Logo: ${esc(R.name)} (Logo laut Speisekarte/Flyer). Illustrationen: eigene Gestaltung für ${esc(R.name)} (Bräuer.Digital).</p>
+      <h2>Bildnachweis</h2><p>Logo: ${esc(R.name)} (Logo laut Speisekarte/Flyer). Beispielfotos der Speisen: MINAR Küche. Illustrationen: eigene Gestaltung für ${esc(R.name)} (Bräuer.Digital).</p>
     </div></section>`
 }));
 
@@ -866,6 +896,19 @@ ${reviewOk ? `
 
 /* Bestell- und Verbraucherinformationen (inkl. Liefer- und Zahlungsbedingungen) */
 built.push(page({
+  file: "widerruf.html", active: "widerruf", bodyClass: "page-legal",
+  title: "Widerruf und Verbraucherrechte · SHAHI Küche Biberach",
+  desc: "Hinweise und Kontakt zu Ihrer Bestellung bei SHAHI Küche Biberach.",
+  body: (root) => `${pageHead("Bestellinformationen", "Widerruf und Verbraucherrechte")}
+    <section class="section section-tight"><div class="container prose legal">
+      ${draftNote("Die Angaben zu Speisen, Getränken und zum Widerrufsformular müssen vor Eröffnung ergänzt und geprüft werden.")}
+      <h2>Fragen zu Ihrer Bestellung</h2>
+      <p>Sie erreichen uns unter <a href="${TEL}">${esc(R.phoneDisplay)}</a> oder in der ${esc(R.street)}, ${esc(R.zip)} ${esc(R.city)}.</p>
+      <p><a href="${root}bestellinformationen.html#widerruf">Zu den Bestellinformationen</a></p>
+    </div></section>`
+}));
+
+built.push(page({
   file: "bestellinformationen.html", active: "bestellinformationen", bodyClass: "page-legal",
   title: `Bestell- & Verbraucherinformationen · ${R.name} Biberach`, desc: `Anbieter, Preise, Liefer- und Zahlungsbedingungen, Ablauf der Bestellung und Allergeninformationen von ${R.name}.`,
   body: (root) => `${pageHead("Rechtliches", "Bestell- &amp; Verbraucherinformationen", "Was Sie vor einer Bestellung wissen sollten.")}
@@ -896,7 +939,8 @@ built.push(page({
         <li>Der Vertrag kommt zustande, wenn wir Ihre Bestellung ausdrücklich per WhatsApp annehmen. Können wir nicht liefern (z. B. bei Überlastung), teilen wir Ihnen das ebenfalls per WhatsApp mit.</li>
       </ol>
       <p>Vertragssprache ist Deutsch. Die Website speichert keine Bestellungen; Ihre Bestellung bleibt als Nachricht in Ihrem WhatsApp-Chat mit uns erhalten. Die Bestellübersicht können Sie vor dem Absenden drucken oder als PDF speichern.</p>
-      <h2>Widerrufsrecht</h2>
+      <h2 id="widerruf">Widerrufsrecht</h2>
+      <p><a href="${root}widerruf.html">Widerruf und Verbraucherrechte</a></p>
       <p><span class="ph">[Angaben zum Widerrufsrecht bzw. zu den gesetzlichen Ausnahmen – rechtlich zu prüfen (u. a. § 312g Abs. 2 BGB, ggf. Widerrufsfunktion nach § 356a BGB) – vom Betreiber zu ergänzen]</span></p>
       <h2>Allergene und Zusatzstoffe</h2>
       <p>Allergene und Zusatzstoffe sind bei jedem Gericht angegeben und in der <a href="${root}allergene.html">Allergenübersicht</a> zusammengefasst. Bei Allergien oder Unverträglichkeiten fragen Sie bitte vor der Bestellung telefonisch nach.</p>

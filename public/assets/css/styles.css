@@ -1,7 +1,7 @@
 /* =====================================================================
    SHAHI Küche – Designsystem „Future Edition“
    Übernommen 1:1 aus dem MINAR-Designsystem (BraeuerDigital/minar, public/assets/css/styles.css,
-   Stand 16.11.2026). Änderungen gegenüber MINAR: nur Umbenennungen (Variablen --minar-* → --shahi-*,
+   Stand 22.12.2026). Änderungen gegenüber MINAR: nur Umbenennungen (Variablen --minar-* → --shahi-*,
    Klasse .minar-logo-anim → .shahi-logo-anim, Hintergrund-Schriftzug „SHAHI“) sowie der klar
    abgegrenzte Block „SHAHI – notwendige Anpassungen“ am Dateiende. Alle Farbwerte sind unverändert.
    Herkunft der Gestaltung (MINAR):
@@ -1641,7 +1641,7 @@ details.opt-group > .opt-list { padding: 0 .6rem .7rem; }
    Es werden ausschließlich vorhandene Variablen und Formen des Designsystems verwendet.
    ===================================================================== */
 
-/* Eigene Illustrationen statt Fotos (bis eigene SHAHI-Fotos vorliegen):
+/* Eigene Illustrationen für Kategorien ohne Beispielfoto:
    gleicher Rahmen, Bild vollständig sichtbar statt beschnitten */
 .gallery-item.is-illu { background: var(--cream-paper); }
 .gallery-item.is-illu img { object-fit: contain; padding: 12% 14% 18%; filter: drop-shadow(0 18px 20px rgba(21,26,14,.18)); }
@@ -1667,3 +1667,72 @@ details.opt-group > .opt-list { padding: 0 .6rem .7rem; }
 .legal th { font-family: var(--mono); font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
 .legal th, .legal td { hyphens: auto; -webkit-hyphens: auto; overflow-wrap: anywhere; }
 @media (max-width: 560px) { .legal table { font-size: .86rem; } .legal th, .legal td { padding: .4rem .3rem; } .legal th { letter-spacing: .02em; font-size: .64rem; } }
+
+/* Bestellinformationen und Mengenwahl wie bei Minar */
+
+.legal-toc { padding: .7rem 1rem; border-radius: var(--radius-sm); background: #EEF4DD; font-size: .92rem; }
+.legal h3 { font-size: 1.05rem; margin: 1.2rem 0 .4rem; }
+.legal ol, .legal ul { padding-left: 1.2rem; }
+.legal li { margin: .3rem 0; }
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.legal-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.legal-table th, .legal-table td { padding: .55rem .6rem; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(29,36,22,.12); }
+.legal-table th { font-family: var(--mono); font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--shahi-green); }
+.legal-table td:nth-child(n+2), .legal-table th:nth-child(n+2) { white-space: nowrap; text-align: right; }
+.legal-box { margin: .6rem 0 1rem; padding: 1rem 1.2rem; border-radius: var(--radius-sm); background: #fff; box-shadow: inset 0 0 0 1.5px var(--shahi-cream); }
+.legal-box h3:first-child { margin-top: 0; }
+.form-lines { list-style: none; padding-left: 0 !important; }
+.form-lines li { padding: .45rem 0; border-bottom: 1px dashed rgba(29,36,22,.25); }
+.footer-legal { line-height: 1.8; }
+.bon-terms { padding: .75rem .9rem; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--shahi-cream); font-size: .84rem; }
+.bon-terms-title { margin: 0 0 .35rem; font-weight: 800; color: var(--shahi-green); }
+.bon-terms ul { margin: 0; padding-left: 1.1rem; display: grid; gap: .3rem; }
+.bon-terms-more { margin: .5rem 0 0; font-size: .8rem; }
+
+/* „So funktioniert Ihre Bestellung“: aufklappbar mit Pfeil; Rechtslinks darunter immer sichtbar und mit einem Tipp erreichbar */
+.order-info { margin-bottom: .5rem; }
+.order-info > summary { list-style: none; position: relative; padding-right: 2.2rem; font-size: 1.05rem; }
+.order-info > summary::-webkit-details-marker { display: none; }
+.order-info > summary::after {
+  content: ""; position: absolute; right: .3rem; top: 50%; width: 9px; height: 9px; margin-top: -6px;
+  border-right: 2px solid var(--shahi-green); border-bottom: 2px solid var(--shahi-green); transform: rotate(45deg); transition: transform .3s var(--ease);
+}
+.order-info[open] > summary::after { transform: rotate(225deg); margin-top: -2px; }
+.order-info > summary:focus-visible { outline: 2px solid var(--shahi-green); outline-offset: 2px; border-radius: 6px; }
+.order-info-links { margin: .2rem 0 1rem; font-size: .9rem; line-height: 1.5; }
+.order-info-links a { display: inline-block; padding: .45rem .1rem; position: relative; z-index: 1; }
+
+/* Bestellbedingungen im Bon: aufklappbar (startet geöffnet), Links darunter immer sichtbar */
+details.bon-terms > summary { list-style: none; cursor: pointer; position: relative; padding: .15rem 2rem .15rem 0; min-height: 36px; display: flex; align-items: center; }
+details.bon-terms > summary::-webkit-details-marker { display: none; }
+details.bon-terms > summary::after {
+  content: ""; position: absolute; right: .3rem; top: 50%; width: 8px; height: 8px; margin-top: -5px;
+  border-right: 2px solid var(--shahi-green); border-bottom: 2px solid var(--shahi-green); transform: rotate(45deg); transition: transform .3s var(--ease);
+}
+details.bon-terms[open] > summary::after { transform: rotate(225deg); margin-top: -1px; }
+details.bon-terms:not([open]) > summary { margin-bottom: 0; }
+details.bon-terms[open] > summary { margin-bottom: .35rem; }
+.bon-actions .bon-terms-more { margin: -.2rem 0 0; font-size: .82rem; text-align: center; }
+.bon-terms-more a { display: inline-block; padding: .35rem .1rem; }
+
+/* Mengen-Auswahl in Zusatzgruppen (Burger-Platte, inklusive Soßen, Soße separat im Becher) */
+.opt.opt-count { cursor: default; padding-right: .4rem; }
+.opt-count .pill-qty { background: var(--shahi-cream); box-shadow: none; padding: 2px; }
+.opt-count .pill-qty button { width: 40px; height: 40px; color: var(--shahi-dark); font-size: 1.2rem; touch-action: manipulation; }
+.opt-count .pill-qty output { color: var(--shahi-dark); }
+.opt-count .opt-price:empty { display: none; }
+.sum-row.sum-tax { font-size: .8rem; opacity: .75; }
+
+.opt-count .pill-qty { flex: 0 0 auto; }
+.opt-count .opt-price { white-space: nowrap; }
+.opt span:first-of-type, .opt-sum-sel { min-width: 0; overflow-wrap: anywhere; }
+.opt input { flex-shrink: 0; }
+.opt-list .fine { margin: 0; }
+@media (max-width: 540px) {
+  .opt.opt-count { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .15rem .4rem; padding-left: .65rem; }
+  .opt-count .pill-qty { grid-column: 2; grid-row: 1 / span 2; }
+  .opt-count .opt-price { grid-column: 1; font-size: .79rem; }
+  .opt-group[data-group="doener-sosse"] .opt-list,
+  .opt-group[data-group="dips"] .opt-list { grid-template-columns: repeat(auto-fit,minmax(min(150px,100%),1fr)); }
+  .opt-group[data-group="doener-sosse"] .opt { gap: .45rem; }
+}
