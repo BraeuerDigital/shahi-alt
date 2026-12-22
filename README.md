@@ -7,7 +7,9 @@ Die Gestaltung und Bestellauswahl folgen dem [MINAR-Stand fa7b205](https://githu
 
 ## Vorschau zur Abnahme
 
-[Vorführung starten](https://braeuerdigital.github.io/shahi-alt/public/index.html?demo=1) · [Vorführung beenden](https://braeuerdigital.github.io/shahi-alt/public/index.html?demo=0)
+[Vorführung starten](https://braeuerdigital.github.io/shahi-alt/public/index.html?demo=1&eroeffnung=1) · [Vorführung beenden](https://braeuerdigital.github.io/shahi-alt/public/index.html?demo=0)
+
+Das Eröffnungsdatum steht in `operation.openingDate`. Der Dialog erscheint pro Tab einmal und am 15. Januar 2027 erneut. Ab 16. Januar (Berliner Zeit) entfällt der Hinweis. Der Termin schaltet keine Bestellungen frei. Der Link zur Vorführung oben zeigt den Hinweis bis dahin bei jedem erneuten Aufruf.
 
 Die Vorführung gilt im aktuellen Tab vor Eröffnung. Sie hat einen getrennten Warenkorb und Beispieldaten. Der Bestellbon lässt sich prüfen und drucken. Der Versand der Bestellung und die Kopierfunktion sind gesperrt. Direkte Kontaktlinks bleiben reguläre Links.
 

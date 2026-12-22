@@ -148,7 +148,12 @@ def main():
         print("B. Vor-Eröffnungsmodus")
         s = Site(browser, time=MON_18)
         pg = s.go("speisekarte/pizza.html")
-        check("Status „Eröffnung in Vorbereitung“", "Eröffnung in Vorbereitung" in pg.inner_text(".topbar"))
+        check("Eröffnungsdatum in Kopfzeile", "15. Januar 2027" in pg.inner_text(".topbar"))
+        check("Dialog direkt auf der Speisekarte", pg.is_visible("#opening[open]"))
+        pg.keyboard.press("Escape")
+        pg.wait_for_selector("#opening", state="hidden")
+        pg.reload()
+        check("Eröffnungshinweis erscheint nur einmal", not pg.is_visible("#opening"))
         add_simple(pg, "pizza-margherita")
         check("Speisekarte sichtbar, Gericht in den Warenkorb", pg.inner_text(".cart-count") == "1")
         pg.click(".cart-link"); pg.wait_for_timeout(200)
@@ -160,6 +165,16 @@ def main():
         check("keine Bestellübersicht / kein WhatsApp im Vor-Eröffnungsmodus", not pg.is_visible("#bon-dialog"))
         check("keine Fehler", not s.errors, s.errors[:3])
         s.close()
+
+        for w in [320, 390, 768, 1440]:
+            s = Site(browser, width=w, time=at("2027-01-14T23:00:00Z"))
+            pg = s.go("index.html?demo=1")
+            check(f"Eröffnungstag {w}px", "Heute ist Neueröffnung!" in pg.text_content("#opening-title"))
+            check(f"Dialog passt bei {w}px", pg.eval_on_selector("#opening", "d => d.open && d.scrollWidth <= d.clientWidth && d.getBoundingClientRect().right <= innerWidth"))
+            pg.click(".opening-action")
+            pg.wait_for_url("**/speisekarte/index.html")
+            check("CTA führt direkt zur Karte", not pg.is_visible("#opening"))
+            s.close()
 
         # ============ C. Normalbetrieb: Abholung und Lieferung (Mischbestellung) ============
         print("C. Bestellung im Normalbetrieb (Montag 18:00)")
@@ -398,6 +413,8 @@ def main():
         s.close()
         s = Site(browser, reduced=False)
         pg = s.go("index.html")
+        if pg.is_visible("#opening"):
+            pg.click(".opening-close")
         check("Intro läuft", pg.evaluate("document.querySelector('.shahi-logo-anim').classList.contains('is-intro')"))
         pg.wait_for_timeout(5900)
         check("Intro (wie MINAR, 5,5 s) endet in der Original-Silhouette", pg.evaluate("""(() => { const s = document.querySelector('.shahi-logo-anim');

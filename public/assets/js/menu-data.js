@@ -50,7 +50,7 @@ window.SHAHI_DATA = {
                   Normalbetrieb nicht online bestellbar („gerne telefonisch“)      */
   operation: {
     mode: "vor-eroeffnung",
-    openingDate: null,
+    openingDate: "2027-01-15",
     preOpeningText: "Wir bereiten gerade die Eröffnung vor. Die Speisekarte können Sie schon ansehen – bestellen können Sie, sobald wir geöffnet haben.",
     blockChecks: true,
     indexable: false,

@@ -1736,3 +1736,71 @@ details.bon-terms[open] > summary { margin-bottom: .35rem; }
   .opt-group[data-group="dips"] .opt-list { grid-template-columns: repeat(auto-fit,minmax(min(150px,100%),1fr)); }
   .opt-group[data-group="doener-sosse"] .opt { gap: .45rem; }
 }
+
+/* Eröffnung – die Einladung bleibt auch bei kurzen Displays scrollbar. */
+.opening {
+  margin: auto; padding: 0; width: min(33rem, calc(100vw - 1.5rem)); max-width: none;
+  max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); overflow: auto;
+  overscroll-behavior: contain; border: 0; border-radius: 38px 12px;
+  color: var(--night-2); background: var(--cream-paper);
+  box-shadow: 0 34px 100px #0007, 0 0 0 1px #fff5;
+}
+.opening::backdrop { background: rgba(12,21,6,.79); backdrop-filter: blur(9px); }
+.opening-card {
+  position: relative; isolation: isolate; overflow: hidden; text-align: center;
+  padding: clamp(2.5rem,6vh,3.3rem) 1rem .9rem;
+  background: radial-gradient(ellipse at 50% 50%, #fffef5 35%, transparent 76%),
+    repeating-conic-gradient(from -6deg at 50% 46%, #ffb85b16 0 12deg, transparent 12deg 24deg), #fff5de;
+}
+.opening-card::before, .opening-card::after {
+  content: ""; position: absolute; z-index: -1; width: 52%; aspect-ratio: 1;
+  background: var(--g-brand); border-radius: 55% 0 65% 0; transform: rotate(38deg);
+  box-shadow: 0 10px 0 var(--lime), 0 16px 0 #fff;
+}
+.opening-card::before { top: -12%; left: -38%; }
+.opening-card::after { right: -39%; bottom: -7%; transform: rotate(215deg); background: var(--g-sun); box-shadow: 0 10px 0 #ffc77d, 0 16px 0 #fff; }
+.opening-close {
+  position: absolute; right: .6rem; top: .6rem; display: grid; place-items: center;
+  width: 44px; height: 44px; border-radius: 50%; background: #fffaf0; color: var(--night);
+  border: 1px solid #253b152b; cursor: pointer; z-index: 1;
+}
+.opening-brand { width: min(59%, 14.5rem); height: auto; margin: 0 auto clamp(1.2rem,4vh,2rem); }
+.opening h2 { margin: 0; color: #233d0e; }
+.opening-ribbon {
+  display: inline-block; transform: rotate(-3deg); padding: .62em 1.25em; border-radius: 16px 4px;
+  background: var(--g-sun); color: #271908; box-shadow: 0 4px 0 #bd4d09;
+  font: 900 clamp(.87rem,3.9vw,1.25rem)/1.2 var(--sans); text-transform: uppercase; letter-spacing: .085em;
+}
+.opening-date {
+  display: block; margin: .24em 0 .06em; font: bold clamp(2rem,15.2vw,5.25rem)/1.07 var(--serif);
+  letter-spacing: -.055em;
+}
+.opening-year { display: flex; gap: .55em; align-items: center; justify-content: center;
+  font: 850 clamp(1.45rem,6vw,2rem)/1.1 var(--sans); letter-spacing: .16em; padding-left: .16em; }
+.opening-year::before, .opening-year::after { content: ""; width: 1.6em; height: 3px; border-radius: 50%; background: var(--shahi-orange); }
+.opening-welcome { margin: clamp(.85rem,3vh,1.45rem) auto .15rem; font-size: clamp(1.07rem,4.7vw,1.4rem); line-height: 1.35; font-weight: 800; }
+.opening-place { margin: 0 auto 1.45rem; line-height: 1.45; font-size: clamp(.87rem,3.7vw,1.03rem); }
+.opening-action {
+  display: flex; align-items: center; justify-content: center; gap: .7rem; width: fit-content; max-width: 100%;
+  margin: auto; padding: .95rem clamp(1rem,6vw,2.4rem); border-radius: var(--r-leaf); border: 0;
+  color: #fff; background: linear-gradient(110deg,#487215,#253f0d); box-shadow: 0 8px 20px -10px #263e0ea6;
+  cursor: pointer; text-decoration: none; font-weight: 800; font-size: 1.04rem; line-height: 1.4;
+}
+.opening-action svg { width: 1.2rem; height: 1.2rem; }
+.opening-next { display: block; margin: .25rem auto 0; min-height: 44px; padding: .45rem .9rem;
+  border: 0; background: transparent; color: #38482e; font-weight: 650; font-size: .94rem; cursor: pointer; }
+.opening-action:hover { background: #233f0d; color: #fff; }
+.opening-next:hover { text-decoration: underline; }
+.opening-close:hover { background: #ffdda6; }
+.opening :focus-visible { outline: 3px solid #a93f02; outline-offset: 2px; }
+@media (max-height: 610px) {
+  .opening-card { padding-block: 1.35rem .4rem; }
+  .opening-brand { width: min(52%,10rem); margin-bottom: .95rem; }
+  .opening-date { font-size: min(13.5vw,3.8rem); }
+  .opening-welcome { margin-top: .75rem; }
+  .opening-place { margin-bottom: .85rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .opening[open] { animation: opening-in .46s var(--spring) both; }
+  @keyframes opening-in { from { opacity: 0; transform: translateY(28px) scale(.91); } to { opacity: 1; transform: none; } }
+}

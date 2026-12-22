@@ -221,6 +221,13 @@
     return plan.cutoff.pickup === plan.cutoff.delivery ? "Bestellungen bis " + fmtMin(plan.cutoff.pickup) + " Uhr"
       : "Lieferung bis " + fmtMin(plan.cutoff.delivery) + ", Abholung bis " + fmtMin(plan.cutoff.pickup) + " Uhr";
   };
+  function openingStatus(today) {
+    if (!OP.openingDate) return "Eröffnung in Vorbereitung";
+    if (today > OP.openingDate) return "Online-Bestellung noch nicht verfügbar";
+    if (today === OP.openingDate) return "Heute ist Neueröffnung!";
+    var date = new Date(OP.openingDate + "T12:00:00Z");
+    return "Eröffnung am " + date.toLocaleDateString("de-DE", { timeZone: H.timezone, day: "numeric", month: "long", year: "numeric" });
+  }
   function status() {
     var n = zonedNow(), plan = daySchedule(n.date, n.day), closure = closureAt(n.date, n.min);
     var inSlot = plan.slots.some(function (s) { return n.min >= s[0] && n.min < s[1]; });
@@ -229,9 +236,8 @@
     var curEnd = open ? plan.slots.filter(function (s) { return n.min >= s[0] && n.min < s[1]; })[0][1] : 0;
     if (DEMO) return { open: false, ordering: false, day: n.day, now: n, plan: plan, short: "Vorschau", text: "Vorschau · Kein Bestellversand" };
     if (!LIVE && !TEST) {                                       // Eröffnung in Vorbereitung
-      var od = OP.openingDate ? OP.openingDate.split("-") : null;
-      short = "Eröffnung in Vorbereitung";
-      text = od ? "Eröffnung am " + od[2] + "." + od[1] + "." + od[0] + " – die Speisekarte ist schon online" : "Eröffnung in Vorbereitung – die Speisekarte ist schon online";
+      short = openingStatus(n.date);
+      text = short + " · Speisekarte online";
       return { open: false, ordering: false, day: n.day, now: n, plan: plan, text: text, short: short, pre: true };
     }
     if (open && paused) { short = "Geöffnet"; text = H.pause.note || "Gerade nehmen wir keine Online-Bestellungen an – gerne telefonisch."; }
@@ -426,6 +432,35 @@
     d.addEventListener("close", function () { if (!$("dialog[open]")) document.body.style.overflow = ""; });
     d.addEventListener("click", function (e) { if (e.target === d || e.target.closest("[data-close]")) closeDialog(d); });
   });
+
+  // Nur beim ersten Besuch pro Tab. Am Eröffnungstag erscheint die Tagesmeldung neu.
+  (function openingNotice() {
+    var dialog = $("#opening");
+    if (!dialog || !OP.openingDate || location.hash === "#warenkorb" || TEST) return;
+    var today = zonedNow().date;
+    if (today > OP.openingDate || (LIVE && today < OP.openingDate)) return;
+    var key = "shahi-opening-" + OP.openingDate + (today === OP.openingDate ? "-today" : "");
+    var replay = DEMO && new URLSearchParams(location.search).get("eroeffnung") === "1";
+    try { if (!replay && sessionStorage.getItem(key)) return; } catch (e) { /* privates Fenster */ }
+    if (typeof dialog.showModal !== "function") return;
+    var label = $("[data-opening-label]", dialog);
+    function syncDay() {
+      var now = zonedNow().date;
+      if (now > OP.openingDate) { closeDialog(dialog); return; }
+      label.textContent = now === OP.openingDate ? "Heute ist Neueröffnung!" : "Neueröffnung";
+    }
+    openDialog(dialog);
+    syncDay();
+    try { sessionStorage.setItem(key, "1"); } catch (e) { /* Sitzungsspeicher gesperrt */ }
+    var timer = setInterval(syncDay, 30000);
+    window.addEventListener("pageshow", syncDay);
+    dialog.addEventListener("close", function () {
+      clearInterval(timer);
+      window.removeEventListener("pageshow", syncDay);
+    }, { once: true });
+    var menu = $("a.opening-action", dialog);
+    if (menu) menu.addEventListener("click", function () { closeDialog(dialog); });
+  })();
 
   /* Herunterziehen schließt Drawer/Sheets (Touch). Gezogen wird am Kopf oder – wenn der Inhalt
      ganz oben steht – auch im Inhalt. Kurzer Zug oder langsames Loslassen: Drawer springt zurück. */
@@ -886,6 +921,11 @@
   }
   function anyModeAvailable() { return modeAvailable("Abholung") || modeAvailable("Lieferung"); }
   function closedText() {
+    if (!TEST && !LIVE && OP.openingDate) {
+      var date = zonedNow().date;
+      if (date > OP.openingDate) return "Online-Bestellungen sind noch nicht freigeschaltet.";
+      return openingStatus(date) + " · Online-Bestellungen sind noch nicht freigeschaltet.";
+    }
     if (!TEST && !LIVE) return OP.preOpeningText || "Wir bereiten gerade die Eröffnung vor – bestellen können Sie, sobald wir geöffnet haben.";
     if (!ORDERING_ON) return "Die Online-Bestellung wird gerade freigeschaltet. Bitte bestellen Sie bis dahin telefonisch unter " + R.phoneDisplay + ".";
     var s = status();

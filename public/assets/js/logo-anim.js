@@ -142,7 +142,15 @@
     goatG.removeAttribute("opacity");
     svg.classList.remove("is-intro"); svg.classList.add("is-done");
   }
-  function go() { requestAnimationFrame(function () { requestAnimationFrame(frame); }); }
+  function go() {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", go, { once: true });
+      return;
+    }
+    var notice = document.querySelector("#opening[open]");
+    if (notice) { notice.addEventListener("close", go, { once: true }); return; }
+    requestAnimationFrame(function () { requestAnimationFrame(frame); });
+  }
   // erst starten, wenn die Seite sichtbar ist („erster sichtbarer Aufruf“)
   if (document.visibilityState === "hidden") {
     document.addEventListener("visibilitychange", function onVis() {

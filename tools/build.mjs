@@ -404,6 +404,35 @@ ${orderMainHtml(root)}
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests";
 const ROBOTS = OP.indexable ? "index, follow" : "noindex, nofollow";
 
+/* Eröffnungstermin und Adresse stammen aus den SHAHI-Stammdaten. */
+function openingDialog(root, active, file) {
+  if (!OP.openingDate || !["start", "speisekarte", "lieferservice", "ueber-uns", "kontakt"].includes(active)) return "";
+  const day = new Date(OP.openingDate + "T12:00:00Z");
+  if (day.toISOString().slice(0, 10) !== OP.openingDate) throw Error("Ungültiges Eröffnungsdatum");
+  const format = opts => day.toLocaleDateString("de-DE", { timeZone: H.timezone, ...opts });
+  const menu = file === "speisekarte/index.html";
+  return `<dialog class="opening" id="opening" aria-labelledby="opening-title" aria-describedby="opening-place">
+    <div class="opening-card">
+      <button type="button" class="opening-close" data-close aria-label="Eröffnungshinweis schließen" autofocus>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+      </button>
+      <img class="opening-brand" src="${root}assets/logo/shahi-logo-horizontal.svg" alt="${esc(R.name)}" width="232" height="56">
+      <h2 id="opening-title">
+        <span class="opening-ribbon" data-opening-label>Neueröffnung</span>
+        <time datetime="${esc(OP.openingDate)}">
+          <span class="opening-date">${format({day:"numeric",month:"long"})}</span>
+          <span class="opening-year">${format({year:"numeric"})}</span>
+        </time>
+      </h2>
+      <p class="opening-welcome">Wir freuen uns auf Sie!</p>
+      <p id="opening-place" class="opening-place">${esc(R.street)} · ${esc(R.city)}</p>
+      ${menu ? '<button type="button" class="opening-action" data-close>Speisekarte entdecken</button>' :
+        `<a class="opening-action" href="${root}speisekarte/index.html">Zur Speisekarte ${I.arrow}</a>`}
+      <button class="opening-next" type="button" data-close>${active === "start" ? "Weiter zur Startseite" : "Schließen"}</button>
+    </div>
+  </dialog>`;
+}
+
 function page({ file, title, desc, active, body, dialog = false, bodyClass = "" }) {
   const depth = file.split("/").length - 1;
   const root = depth ? "../".repeat(depth) : "";
@@ -429,6 +458,7 @@ function page({ file, title, desc, active, body, dialog = false, bodyClass = "" 
 ${body(root)}
   </main>
   ${reviewBand(active)}${footer(root)}${dialog || (active !== "bestellen" && active !== "404") ? itemDialog : ""}${active !== "bestellen" && active !== "404" ? cartDrawerHtml(root) : ""}
+  ${openingDialog(root, active, file)}
   <script src="${root}assets/js/menu-data.js?v=${CSS_VERSION}"></script>
   <script src="${root}assets/js/app.js?v=${CSS_VERSION}"></script>
   <script src="${root}assets/js/fx.js?v=${CSS_VERSION}"></script>
