@@ -842,29 +842,36 @@ ${ctaBand(root)}`
 }));
 
 /* ===================== Rechtliches ===================== */
-const ownerComplete = R.owner && R.legalForm && R.email;
 const draftNote = (what) => `<p class="legal-draft" role="note"><strong>Entwurf:</strong> ${what}</p>`;
-const vendorBlock = () => `${ph(R.owner, "Vollständiger Name des Inhabers bzw. Firma laut Gewerbeanmeldung/Register")}<br>${ph(R.legalForm, "Rechtsform, z. B. Einzelunternehmen")}, handelnd unter „${esc(R.name)}“<br>${esc(R.street)}<br>${esc(R.zip)} ${esc(R.city)}<br>Deutschland`;
+const vendorBlock = () => [
+  esc(R.name),
+  ph(R.owner, "Name des Betreibers"),
+  esc(R.legalForm),
+  esc(R.street),
+  esc(R.zip + " " + R.city),
+  "Deutschland"
+].filter(Boolean).join("<br>");
+const registrationDetails = [
+  ["Register", R.register],
+  ["USt-IdNr.", R.vatId],
+  ["W-IdNr.", R.economicId],
+  ["Aufsichtsbehörde", R.supervisoryAuthority]
+].filter(([, value]) => value).map(([label, value]) => label + ": " + esc(value)).join("<br>");
 
 built.push(page({
   file: "impressum.html", active: "impressum", bodyClass: "page-legal",
   title: `Impressum · ${R.name} Biberach`, desc: `Impressum von ${R.name} Biberach.`,
   body: () => `${pageHead("Rechtliches", "Impressum")}
     <section class="section section-tight"><div class="container prose legal">
-      ${ownerComplete ? "" : draftNote("Markierte Angaben fehlen noch und werden vom Betreiber ergänzt. Ohne vollständiges Impressum wird die Seite nicht öffentlich betrieben.")}
       <h2>Angaben gemäß § 5 DDG</h2>
       <p>${vendorBlock()}</p>
-      ${R.representative ? `<p>Vertretungsberechtigt: ${esc(R.representative)}</p>` : `<p>Vertretungsberechtigt: <span class="ph">[nur bei Gesellschaften – sonst Zeile löschen – vom Betreiber zu ergänzen]</span></p>`}
-      <h2>Kontakt</h2><p>Telefon: <a href="${TEL}">${esc(R.phoneDisplay)}</a><br>WhatsApp: <a href="${WA}" target="_blank" rel="noopener">${esc(R.whatsappDisplay)}</a><br>E-Mail: ${R.email ? `<a href="mailto:${esc(R.email)}">${esc(R.email)}</a>` : ph(null, "E-Mail-Adresse")}</p>
-      <h2>Register und Umsatzsteuer</h2>
-      <p>Handelsregister: ${ph(R.register, "Registergericht und Nummer – nur falls eingetragen, sonst Zeile löschen")}<br>
-      Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG: ${ph(R.vatId, "USt-IdNr. – nur falls vorhanden, sonst Zeile löschen")}<br>
-      Wirtschafts-Identifikationsnummer: ${ph(R.economicId, "W-IdNr. – nur falls zugeteilt, sonst Zeile löschen")}</p>
-      ${R.supervisoryAuthority ? `<h2>Aufsichtsbehörde</h2><p>${esc(R.supervisoryAuthority)}</p>` : `<h2>Aufsichtsbehörde</h2><p><span class="ph">[nur falls für die Tätigkeit eine behördliche Zulassung nötig ist (rechtlich zu prüfen), sonst Abschnitt löschen – vom Betreiber zu ergänzen]</span></p>`}
-      <h2>Verbraucherstreitbeilegung</h2><p>${ph(R.disputeResolution, "Angabe nach § 36 VSBG, soweit erforderlich – rechtlich zu prüfen")}</p>
+      ${R.representative ? `<p>Vertretungsberechtigt: ${esc(R.representative)}</p>` : ""}
+      <h2>Kontakt</h2>
+      <p>Telefon: <a href="${TEL}">${esc(R.phoneDisplay)}</a><br>E-Mail: ${R.email ? `<a href="mailto:${esc(R.email)}">${esc(R.email)}</a>` : '<span class="ph">[noch offen]</span>'}</p>
+      ${registrationDetails ? `<p>${registrationDetails}</p>` : ""}
       ${R.responsibleContent ? `<h2>Verantwortlich für den Inhalt</h2><p>${esc(R.responsibleContent)}</p>` : ""}
-      <h2>Webdesign</h2><p><a href="https://braeuer.digital" target="_blank" rel="noopener">Bräuer.Digital</a></p>
-      <h2>Bildnachweis</h2><p>Logo: ${esc(R.name)} (Logo laut Speisekarte/Flyer). Beispielfotos der Speisen: MINAR Küche. Illustrationen: eigene Gestaltung für ${esc(R.name)} (Bräuer.Digital).</p>
+      <h2>Verbraucherstreitbeilegung</h2>
+      <p>${ph(R.disputeResolution, "Angabe nach § 36 VSBG")}</p>
     </div></section>`
 }));
 
@@ -879,7 +886,7 @@ built.push(page({
       <p>Mit dieser Datenschutzerklärung informieren wir Sie darüber, welche personenbezogenen Daten beim Besuch dieser Website sowie bei einer Kontaktaufnahme oder Bestellanfrage verarbeitet werden. Personenbezogene Daten sind alle Informationen, die sich auf eine identifizierte oder identifizierbare Person beziehen.</p>
 
       ${h("Verantwortlicher")}
-      <p>Verantwortlich im Sinne von Art. 4 Nr. 7 DSGVO ist:<br>${ph(R.owner, "Name des Inhabers bzw. Firma")} (${ph(R.legalForm, "Rechtsform")}, handelnd unter ${esc(R.name)})<br>${esc(R.street)}, ${esc(R.zip)} ${esc(R.city)}, Deutschland<br>Telefon: <a href="${TEL}">${esc(R.phoneDisplay)}</a><br>E-Mail: ${R.email ? `<a href="mailto:${esc(R.email)}">${esc(R.email)}</a>` : ph(null, "E-Mail-Adresse")}</p>
+      <p>Verantwortlich im Sinne von Art. 4 Nr. 7 DSGVO ist:<br>${ph(R.owner, "Name des Inhabers bzw. Firma")} (${R.legalForm ? esc(R.legalForm) + ", " : ""}handelnd unter ${esc(R.name)})<br>${esc(R.street)}, ${esc(R.zip)} ${esc(R.city)}, Deutschland<br>Telefon: <a href="${TEL}">${esc(R.phoneDisplay)}</a><br>E-Mail: ${R.email ? `<a href="mailto:${esc(R.email)}">${esc(R.email)}</a>` : ph(null, "E-Mail-Adresse")}</p>
 
       ${h("Hosting über GitHub Pages und technische Zugriffsdaten")}
       <p>Diese Website ist eine rein statische Website. Sie wird über den Dienst GitHub Pages der GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA, bereitgestellt. Beim Aufruf der Website verarbeitet GitHub technisch notwendige Daten, damit die Seiten ausgeliefert und vor Missbrauch geschützt werden können. Dazu gehören insbesondere Ihre IP-Adresse, Datum und Uhrzeit des Zugriffs, die aufgerufene Seite oder Datei, Browsertyp und Betriebssystem. Nach Angaben von GitHub werden die IP-Adressen der Besucher von GitHub-Pages-Seiten zu Sicherheitszwecken protokolliert und gespeichert. Wir selbst erhalten diese Protokolle nicht und werten keine Zugriffsdaten aus.</p>
