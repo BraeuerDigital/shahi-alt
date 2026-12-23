@@ -311,11 +311,6 @@ const orderMainHtml = (root) => `        <div class="order-main">
               <label><input type="radio" name="mode" value="Lieferung" data-mode><span>Lieferung</span></label>
             </div>
             <p class="cart-min" data-delivery-off hidden></p>
-            <label class="field" data-place-filter hidden><span>Lieferort filtern <small>(optional)</small></span><input type="search" placeholder="Ort, Gemeinde oder PLZ" autocomplete="off" data-place-search><small data-place-result role="status"></small></label>
-            <label class="field" data-place-field hidden><span>Lieferort <b class="req" aria-hidden="true">*</b></span><select data-f-place aria-required="true"></select></label>
-            <p class="cart-min" data-cart-min hidden></p>
-            <p class="cart-min" data-radius-note hidden role="status">* Grenzlage bei 12 km. Die genaue Adresse muss Shahi prüfen.</p>
-            <p class="fine place-hint" data-place-hint hidden>Bis 12 km Luftlinie ab Bachgasse 17. Die Ortsmitte dient zur Orientierung. Fehlt Ihr Ort, wählen Sie Abholung oder fragen Sie bei Shahi nach.</p>
 
             <h2 class="h-red h-sm">Ihre Angaben</h2>
             <p class="fine">${OP.presentation ? "Nur Beispieldaten verwenden. Ihre Eingaben bleiben auf dieser Seite." : "Wir verwenden Ihre Angaben für die Bestellung. Beim Öffnen von WhatsApp wird der Bestelltext an WhatsApp übermittelt. Sie können auch telefonisch bestellen."} <a href="${root}datenschutz.html" target="_blank" rel="noopener noreferrer">Datenschutzerklärung</a></p>
@@ -324,6 +319,11 @@ const orderMainHtml = (root) => `        <div class="order-main">
               <label class="field"><span>Telefon <b class="req" aria-hidden="true">*</b> <small>(für Rückfragen)</small></span><input type="tel" autocomplete="tel" inputmode="tel" maxlength="24" required aria-required="true" data-f-phone></label>
               <label class="field field-wide" data-address-field hidden><span>Straße und Hausnummer <b class="req" aria-hidden="true">*</b></span><input type="text" autocomplete="address-line1" maxlength="140" placeholder="z. B. ${esc(R.street)}" aria-required="true" data-f-address></label>
               <label class="field field-wide" data-address2-field hidden><span>Adresszusatz <small>(optional)</small></span><input type="text" autocomplete="address-line2" maxlength="100" placeholder="z. B. Etage, Klingelname, Hinterhaus" data-f-address2></label>
+              <label class="field field-wide" data-place-filter hidden><span>Lieferort filtern <small>(optional)</small></span><input type="search" placeholder="Ort, Gemeinde oder PLZ" autocomplete="off" data-place-search><small data-place-result role="status"></small></label>
+              <label class="field field-wide" data-place-field hidden><span>Lieferort <b class="req" aria-hidden="true">*</b></span><select data-f-place aria-required="true"></select></label>
+              <p class="cart-min field-wide" data-cart-min hidden></p>
+              <p class="cart-min field-wide" data-radius-note hidden role="status">* Grenzlage bei 12 km. Die genaue Adresse muss Shahi prüfen.</p>
+              <p class="fine place-hint field-wide" data-place-hint hidden>Bis 12 km Luftlinie ab Bachgasse 17. Die Ortsmitte dient zur Orientierung. Fehlt Ihr Ort, wählen Sie Abholung oder fragen Sie bei Shahi nach.</p>
               <label class="field"><span>Wunschzeit</span><select data-f-time aria-describedby="time-hint"></select><small class="field-hint" id="time-hint">${leadText} nach Bestellung, in ${H.slot}-Minuten-Schritten. Dies ist eine Wunschzeit – die bestätigte Uhrzeit erhalten Sie per WhatsApp.</small><small class="field-hint is-warn" data-time-lost hidden></small></label>
               <label class="field field-wide"><span>Anmerkungen <small>(optional)</small></span><textarea rows="3" maxlength="300" data-f-note></textarea></label>
             </div>
