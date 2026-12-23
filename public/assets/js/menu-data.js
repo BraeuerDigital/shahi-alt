@@ -71,17 +71,17 @@ window.SHAHI_DATA = {
     phoneDisplay: "07351 347 04 00",
     phoneLink: "+4973513470400",
     phonePurpose: "Bestellungen & Fragen",
-    phonesMore: [{ display: "07351 347 04 03", link: "+4973513470403", purpose: "" }, { display: "07351 347 04 04", link: "+4973513470404", purpose: "" }],
+    phonesMore: [],
     whatsappDisplay: "0179 69 500 47",
     whatsappNumber: "491796950047",
     testMode: false,
     testWhatsappNumber: "",
     cartDrawer: true,
-    email: null,
+    email: "shahikueche@gmail.com",
     fax: null,
-    owner: "Rehan Naveed Raja",
-    legalForm: null,
-    representative: null,
+    owner: "SHAHI Küche GbR",
+    legalForm: "GbR",
+    representative: "Rehan Naveed Raja und Alamshahi Ruhollah",
     vatId: null,
     economicId: null,
     register: null,
@@ -140,6 +140,7 @@ window.SHAHI_DATA = {
       { id: "5bis7", name: "Über 5 bis 7 km", maxMeters: 7000, minOrder: 25, fee: 2, places: [] },
       { id: "7bis12", name: "Über 7 bis 12 km", maxMeters: 12000, minOrder: 45, fee: 3, places: [] }
     ],
+    onRequest: ["Mösmühle", "Ruckweg", "Winkel", "Ziegelhütte", "Oberstadion"],
     locations: [
       { name: "Ahlen (Uttenweiler)", zip: "88524", municipality: "Uttenweiler", meters: 10778, confirmed: false },
       { name: "Aigendorf", zip: "88448", municipality: "Attenweiler", meters: 9428, confirmed: false },
@@ -236,6 +237,27 @@ window.SHAHI_DATA = {
       { name: "Winterstettenstadt", zip: "88456", municipality: "Ingoldingen", meters: 10871, confirmed: false },
       { name: "Zweifelsberg", zip: "88441", municipality: "Mittelbiberach", meters: 4604, confirmed: false },
       { name: "Äpfingen", zip: "88437", municipality: "Maselheim", meters: 7819, confirmed: false },
+      // Ergänzungen aus der Lieferortliste vom 23.12.2026, Seite 3
+      { name: "Burren", zip: "88400", municipality: "Biberach", meters: 5480, confirmed: true },
+      { name: "Halde (Rißegg)", zip: "88400", municipality: "Biberach", meters: 1840, confirmed: true },
+      { name: "Jordanbad", zip: "88400", municipality: "Biberach", meters: 3390, confirmed: true },
+      { name: "Königshofen (Mettenberg)", zip: "88400", municipality: "Biberach", meters: 4670, confirmed: true },
+      { name: "Schlottertal (Ringschnait)", zip: "88400", municipality: "Biberach", meters: 5430, confirmed: true },
+      { name: "Stockland (Ringschnait)", zip: "88400", municipality: "Biberach", meters: 6996, border: true, confirmed: true },
+      { name: "Waldhofen", zip: "88441", municipality: "Mittelbiberach", meters: 3790, confirmed: true },
+      { name: "Unterreute (Reute)", zip: "88441", municipality: "Mittelbiberach", meters: 3620, confirmed: true },
+      { name: "Hammerschmiede", zip: "88444", municipality: "Ummendorf", meters: 6120, confirmed: true },
+      { name: "Buschhorn", zip: "88444", municipality: "Ummendorf", meters: 7035, border: true, confirmed: true },
+      { name: "Rehmoos (Fischbach)", zip: "88444", municipality: "Ummendorf", meters: 9560, confirmed: true },
+      { name: "Berg (Schweinhausen)", zip: "88454", municipality: "Hochdorf", meters: 7140, border: true, confirmed: true },
+      { name: "Busenberg (Schweinhausen)", zip: "88454", municipality: "Hochdorf", meters: 8440, confirmed: true },
+      { name: "Linden (Unteressendorf)", zip: "88454", municipality: "Hochdorf", meters: 8940, confirmed: true },
+      { name: "Zum Stein", zip: "88437", municipality: "Maselheim", meters: 7440, confirmed: true },
+      { name: "Hedelberg", zip: "88436", municipality: "Eberhardzell", meters: 11040, confirmed: true },
+      { name: "Weiler (Eberhardzell)", zip: "88436", municipality: "Eberhardzell", meters: 9970, confirmed: true },
+      { name: "Sommershausen (Reinstetten)", zip: "88416", municipality: "Ochsenhausen", meters: 9350, confirmed: true },
+      { name: "Ziegelstadel", zip: "88416", municipality: "Ochsenhausen", meters: 11610, border: true, confirmed: true },
+      { name: "Ödenahlen", zip: "88422", municipality: "Seekirch", meters: 11620, border: true, confirmed: true },
     ],
     notes: [
       "Der Mindestbestellwert bezieht sich auf den Warenwert – ohne Lieferkosten und Pfand.",
@@ -542,7 +564,7 @@ window.SHAHI_DATA = {
     if (!Number.isInteger(place.meters) || place.meters < 0) throw new Error("Ungültige Entfernung: " + place.name);
     var zone = delivery.zones.find(function (z) { return place.meters <= z.maxMeters; });
     if (!zone) return;
-    place.border = place.meters >= 11500;
+    place.border = !!place.border || place.meters >= 11500;
     zone.places.push(place);
   });
 })(window.SHAHI_DATA.delivery);

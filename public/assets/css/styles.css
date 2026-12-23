@@ -1820,3 +1820,8 @@ details.bon-terms[open] > summary { margin-bottom: .35rem; }
   .preview-site .topbar-inner { justify-content: center; }
   .preview-site .topbar-tel { display: none; }
 }
+
+/* Lange E-Mail-Adressen auch in schmalen Kontaktspalten lesbar halten. */
+.f-contact .f-mail { min-width: 0; max-width: 100%; }
+.f-contact .f-mail span, .legal a[href^="mailto:"], .visit-grid a[href^="mailto:"] { min-width: 0; overflow-wrap: anywhere; }
+.legal h2 { hyphens: auto; overflow-wrap: anywhere; }

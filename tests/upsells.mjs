@@ -12,7 +12,7 @@ function init(search, presentation=true) {
   const ctx=vm.createContext({window:{...el,crypto:webcrypto},document,console,setInterval(){},localStorage,sessionStorage,location:{search},URLSearchParams});
   vm.runInContext(menu,ctx);
   if (!presentation) ctx.window.SHAHI_DATA.operation.presentation=false;
-  vm.runInContext(app.replace(/\}\)\(\);\s*$/, 'window.test={items,cart,GROUPS,lineCalc,sanitizeSel,selValid,addToCart,replaceLine,totals,modeAvailable,waUrl,DEMO,places,matchingPlaces,zones,selectPlace: (p)=>{linesEl=true;F.place={value:p};document.querySelector=s=>s==="[data-mode]:checked"?{value:"Lieferung"}:null;return totals();},dishHtml,selectionSum};})();'),ctx);
+  vm.runInContext(app.replace(/\}\)\(\);\s*$/, 'window.test={items,cart,GROUPS,lineCalc,sanitizeSel,selValid,addToCart,replaceLine,totals,modeAvailable,waUrl,DEMO,places,matchingPlaces,requestNote,zones,selectPlace: (p)=>{linesEl=true;F.place={value:p};document.querySelector=s=>s==="[data-mode]:checked"?{value:"Lieferung"}:null;return totals();},dishHtml,selectionSum};})();'),ctx);
   return {...ctx.window.test, data:ctx.window.SHAHI_DATA};
 }
 const normal=init('',false);
@@ -80,8 +80,8 @@ assert.equal(restored.totals().grand,5710);
 assert.equal(init('',false).cart.length,0);
 assert(init('?demo=0').DEMO);
 assert.equal(localStorage.getItem('shahi-demo-cart-v2'),undefined);
-assert.equal(demo.places.length,94);
-assert.equal(new Set(demo.places.map(p=>p.name)).size,94);
+assert.equal(demo.places.length,114);
+assert.equal(new Set(demo.places.map(p=>p.name)).size,114);
 assert.equal(demo.matchingPlaces('Rissegg')[0].name,'Rißegg');
 assert.equal(demo.matchingPlaces('Aepfingen')[0].zip,'88437');
 assert.equal(demo.matchingPlaces('88447').length,8);
@@ -97,7 +97,7 @@ assert.equal(restored.selectPlace('').feeOpen,true);
 assert.equal(demo.places.some(p=>p.name==='Ochsenhausen'||p.name==='Steinhausen an der Rottum'),false);
 assert.equal(demo.places.find(p=>p.name==='Mundeldingen').border,true);
 assert(!demo.places.some(p=>p.name==='Oberstadion'));
-assert.equal(data.delivery.locations.length,95);
+assert.equal(data.delivery.locations.length,115);
 for (const p of data.delivery.locations) {
   const t = restored.selectPlace(p.name);
   const expected = p.meters<=5000 ? 100 : p.meters<=7000 ? 200 : p.meters<=12000 ? 300 : null;
@@ -107,6 +107,34 @@ for (const p of data.delivery.locations) {
 for (const [place, price] of [['Warthausen',100],['Rißegg',100],['Stafflangen',200],['Bahnstock',300],['Ringschnait',300]]) {
   assert.equal(restored.selectPlace(place).fee, price, place);
 }
+// Zusätzliche Lieferorte aus der Prüfliste vom 23.12., Seite 3.
+const added = [
+  ["Halde", "Jordanbad", "Königshofen", "Waldhofen", "Unterreute"],
+  ["Burren", "Schlottertal", "Stockland", "Hammerschmiede"],
+  ["Buschhorn", "Rehmoos", "Berg", "Busenberg", "Linden", "Zum Stein", "Hedelberg", "Weiler", "Sommershausen", "Ziegelstadel", "Ödenahlen"]
+];
+added.forEach((names,zone)=>names.forEach(name=>{
+  const match=demo.matchingPlaces(name).filter(p=>p.name.split(' (')[0]===name);
+  assert.equal(match.length,1,name);
+  const p=match[0];
+  assert.equal(p.zone,zone,name);
+  assert.equal(p.border,["Stockland","Buschhorn","Berg","Ziegelstadel","Ödenahlen"].includes(name),name);
+  assert(normal.places.some(x=>x.name===p.name),name);
+  assert(demo.matchingPlaces(p.zip).some(x=>x.name===p.name),name);
+}));
+assert.equal(demo.matchingPlaces("Oedenahlen")[0].zip,"88422");
+assert.equal(demo.matchingPlaces("88400").length,26);
+for (const name of ["Mösmühle","Ruckweg","Winkel","Ziegelhütte","Oberstadion"]) {
+  assert.match(demo.requestNote(name),/auf Anfrage/);
+  assert(!demo.places.some(p=>p.name===name));
+}
+assert.equal(data.restaurant.whatsappNumber,"491796950047");
+assert.equal(data.restaurant.phoneLink,"+4973513470400");
+assert.equal(data.restaurant.phonesMore.length,0);
+assert.equal(data.restaurant.email,"shahikueche@gmail.com");
+assert.equal(data.restaurant.legalForm,"GbR");
+assert.equal(data.restaurant.owner,"SHAHI Küche GbR");
+assert.equal(data.restaurant.representative,"Rehan Naveed Raja und Alamshahi Ruhollah");
 const limits = vm.createContext({window:{}});
 vm.runInContext(menu.replace(/locations: \[[\s\S]*?\n    \],/, 'locations: [5000,5001,7000,7001,12000,12001].map(meters=>({meters})), '),limits);
 assert.equal(JSON.stringify(limits.window.SHAHI_DATA.delivery.zones.map(z=>z.places.map(p=>p.meters))), '[[5000],[5001,7000],[7001,12000]]');

@@ -10,10 +10,10 @@ Alle Felder stehen in `public/assets/js/menu-data.js`.
 
 | # | Punkt | Feld |
 |---|---|---|
-| 1.1 | Vollständiger Name des Inhabers bzw. der Firma | `restaurant.owner` |
-| 1.2 | Rechtsform, bei Gesellschaften Vertretungsberechtigte | `restaurant.legalForm`, `.representative` |
-| 1.3 | E-Mail-Adresse (Pflicht im Impressum) und E-Mail-Anbieter (Datenschutz) | `restaurant.email` |
-| 1.4 | Handelsregister, USt-IdNr., Wirtschafts-IdNr. – nur soweit vorhanden | `.register`, `.vatId`, `.economicId` |
+| 1.1 | SHAHI Küche GbR | `restaurant.owner` |
+| 1.2 | Gesellschafter Rehan Naveed Raja und Alamshahi Ruhollah · abweichende Vertretungsregelung ggf. ergänzen | `restaurant.legalForm`, `.representative` |
+| 1.3 | shahikueche@gmail.com · Gmail | `restaurant.email` |
+| 1.4 | USt-IdNr. der GbR wird nachgereicht. Keine Minar-Nummer verwenden. Registerdaten nur bei Eintragung. | `.register`, `.vatId`, `.economicId` |
 | 1.5 | Aufsichtsbehörde – nur falls Zulassung nötig (R) | `.supervisoryAuthority` |
 | 1.6 | Verbraucherstreitbeilegung nach § 36 VSBG, soweit erforderlich (R) | `.disputeResolution` |
 
@@ -25,7 +25,7 @@ Alle Felder stehen in `public/assets/js/menu-data.js`.
 | 2.2 | Bestellannahmeschluss 22:15 Uhr (beide Bestellarten gleich? MINAR trennt Lieferung/Abholung) |
 | 2.3 | Vorbereitungszeiten 20 Min. Abholung / 30 Min. Lieferung und späteste Wunschzeit 22:30 |
 | 2.4 | Feiertage, Heiligabend/Silvester, Betriebsferien eintragen, sobald bekannt |
-| 2.5 | Welche der drei Festnetznummern wofür (07351 347 04 00 / 03 / 04)? WhatsApp 0179 69 500 47 als Bestellnummer bestätigen |
+| 2.5 | Bestellungen per WhatsApp 0179 69 500 47 und Telefon 07351 347 04 00 |
 | 2.6 | Eröffnungsdatum (`operation.openingDate`) – keines erfunden |
 | 2.7 | Dine-in? Die Website nennt nur Abholung und Lieferservice (Flyer/Konfiguration). Falls es Sitzplätze gibt: Texte ergänzen |
 | 2.8 | Google-Maps-Link prüfen; Google-Unternehmensprofil anlegen, Bewertungslink eintragen |
@@ -35,8 +35,8 @@ Alle Felder stehen in `public/assets/js/menu-data.js`.
 | # | Punkt |
 |---|---|
 | 3.1 | Für alle Orte inkl. Ortsteile nach Luftlinie: bis 5 km ab 15 € / 1 €, über 5 bis 7 km ab 25 € / 2 €, über 7 bis 12 km ab 45 € / 3 €. |
-| 3.2 | Ortsmittelpunkte und Grenzlagen ab Bachgasse 17 prüfen, besonders Ringschnait, Mundeldingen und Oberstadion (nur auf Anfrage). |
-| 3.3 | Lieferorte einzeln in `delivery.locations` bestätigen/ergänzen → `confirmed: true`. Ohne Bestätigung ist online nur Abholung möglich. |
+| 3.2 | Seite 3 übernommen. Grenzlagen insbesondere Stockland, Buschhorn, Berg, Ziegelstadel und Ödenahlen individuell prüfen. Mösmühle, Ruckweg, Winkel, Ziegelhütte und Oberstadion nur auf Anfrage. |
+| 3.3 | Die 20 Ergänzungen von Seite 3 sind hinterlegt. Übrige Lieferorte vor Livebetrieb einzeln bestätigen (confirmed). Testmodus ohne Versand. |
 | 3.4 | Zahlungsarten (bar? Karte bei Lieferung?) → `payment.methods` |
 | 3.5 | WhatsApp-Annahme: Gerät/Business-Konto, Reaktionszeit, Schnellantworten einrichten (`WHATSAPP-SCHNELLANTWORTEN.md`), Umgang mit Doppelanfragen (gleiche Referenz) und Änderungen (§ 150 Abs. 2 BGB) |
 | 3.6 | Löschfristen für WhatsApp-Chats und Bestelldaten, Zugriffe (Datenschutz) |

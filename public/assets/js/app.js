@@ -399,12 +399,23 @@
   var placeKey = function (value) {
     return norm(value).replace(/ae/g,"a").replace(/oe/g,"o").replace(/ue/g,"u").replace(/[^a-z0-9]+/g," ").trim();
   };
+  function requestNote(value) {
+    var key = placeKey(value);
+    var place = key && (D.delivery.onRequest || []).find(function (name) { return placeKey(name) === key; });
+    return place ? place + " – Lieferung auf Anfrage. Bitte klären Sie Straße und Hausnummer telefonisch oder per WhatsApp mit uns." : "";
+  }
   function matchingPlaces(value) {
-    var words = placeKey(value).split(" ");
+    var key = placeKey(value), words = key.split(" ");
+    function priority(p) {
+      if (!key) return 0;
+      if (placeKey(p.name) === key) return 0;
+      if (placeKey(p.name.split(" (")[0]) === key) return 1;
+      return 2;
+    }
     return places.filter(function (p) {
       var index = placeKey([p.name, p.zip, p.municipality].join(" "));
       return words.every(function (word) { return index.includes(word); });
-    }).sort(function (a,b) { return a.name.localeCompare(b.name, "de"); });
+    }).sort(function (a,b) { return priority(a) - priority(b) || a.name.localeCompare(b.name, "de"); });
   }
   $$("[data-zone-pills]").forEach(function (ul) {
     ul.innerHTML = zones.map(function (z) {
@@ -431,7 +442,7 @@
       }).join("");
       box.hidden = !rows;
       box.innerHTML = rows ? '<table class="delivery-table"><caption class="visually-hidden">Lieferorte, Mindestbestellwert und Lieferkosten</caption><thead><tr><th scope="col">Liefergebiet</th><th scope="col">Mindestbestellwert</th><th scope="col">Lieferkosten</th></tr></thead><tbody>' + rows + "</tbody></table>" : "";
-      if (result) result.textContent = rows ? selection.length + " Treffer" : "Kein Eintrag. Bitte die Adresse mit Shahi klären oder Abholung wählen.";
+      if (result) result.textContent = requestNote(search && search.value) || (rows ? selection.length + " Treffer" : "Kein Eintrag. Bitte die Adresse mit Shahi klären oder Abholung wählen.");
     }
     if (search) search.addEventListener("input",showZones);
     showZones();
@@ -1191,7 +1202,7 @@
         return '<option value="' + esc(p.name) + '">' + esc(p.name) + ' · ' + esc(p.zip) + (p.border ? " *" : "") + " (ab " + money(z.minOrder) + ", Lieferung " + money(z.fee) + ")</option>";
       }).join("");
       F.place.value = keep ? old : "";
-      $("[data-place-result]").textContent = filter.value ? options.length + " Treffer" : "";
+      $("[data-place-result]").textContent = requestNote(filter.value) || (filter.value ? options.length + " Treffer" : "");
     }
     filter.addEventListener("input",function () { fillPlaces(); saveForm(); updateCheckout(); markInvalid(); });
     fillPlaces();

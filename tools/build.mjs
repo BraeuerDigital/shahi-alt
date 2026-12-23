@@ -192,8 +192,8 @@ function footer(root) {
           <h2 class="footer-h">Kontakt</h2>
           <p class="f-contact-list"><a class="footer-link" href="${TEL}">${I.phone}<span>${esc(R.phoneDisplay)}</span></a><br>
           <a class="footer-link" href="${WA}" target="_blank" rel="noopener">${I.wa}<span>${esc(R.whatsappDisplay)}</span></a>${R.email ? `<br>
-          <a class="footer-link f-mail" href="mailto:${esc(R.email)}">${I.mail}<span>${esc(R.email)}</span></a>` : `<br>
-          <a class="footer-link" href="${MAPS}" target="_blank" rel="noopener noreferrer">${I.pin}<span>${esc(R.street)}, ${esc(R.cityShort)}</span></a>`}</p>
+          <a class="footer-link f-mail" href="mailto:${esc(R.email)}">${I.mail}<span>${esc(R.email)}</span></a>` : ""}<br>
+          <a class="footer-link" href="${MAPS}" target="_blank" rel="noopener noreferrer">${I.pin}<span>${esc(R.street)}, ${esc(R.cityShort)}</span></a></p>
         </div>
       </div>
       <nav class="f-nav" aria-label="Footer-Navigation">
@@ -322,7 +322,7 @@ const orderMainHtml = (root) => `        <div class="order-main">
               <label class="field field-wide" data-place-filter hidden><span>Lieferort filtern <small>(optional)</small></span><input type="search" placeholder="Ort, Gemeinde oder PLZ" autocomplete="off" data-place-search><small data-place-result role="status"></small></label>
               <label class="field field-wide" data-place-field hidden><span>Lieferort <b class="req" aria-hidden="true">*</b></span><select data-f-place aria-required="true"></select></label>
               <p class="cart-min field-wide" data-cart-min hidden></p>
-              <p class="cart-min field-wide" data-radius-note hidden role="status">* Grenzlage bei 12 km. Die genaue Adresse muss Shahi prüfen.</p>
+              <p class="cart-min field-wide" data-radius-note hidden role="status">* Bitte klären Sie die genaue Lieferadresse und den Tarif vor der Bestellung mit uns.</p>
               <p class="fine place-hint field-wide" data-place-hint hidden>Bitte den genauen Ortsteil wählen. Der Tarif richtet sich nach der Luftlinie ab Bachgasse 17 bis zur Orts- oder Ortsteilmitte. Fehlt Ihr Ort, fragen Sie bitte bei Shahi nach.</p>
               <label class="field"><span>Wunschzeit</span><select data-f-time aria-describedby="time-hint"></select><small class="field-hint" id="time-hint">${leadText} nach Bestellung, in ${H.slot}-Minuten-Schritten. Dies ist eine Wunschzeit – die bestätigte Uhrzeit erhalten Sie per WhatsApp.</small><small class="field-hint is-warn" data-time-lost hidden></small></label>
               <label class="field field-wide"><span>Anmerkungen <small>(optional)</small></span><textarea rows="3" maxlength="300" data-f-note></textarea></label>
@@ -489,7 +489,7 @@ const pageHead = (eyebrow, h1, lead = "", extra = "") => `
 const contactCards = () => `
         <div class="contact-cards">
           <a class="contact-card" href="${TEL}"><span class="contact-ico">${I.phone}</span><span><small>Telefon${R.phonePurpose ? " · " + esc(R.phonePurpose) : ""}</small>${esc(R.phoneDisplay)}</span></a>
-          <a class="contact-card" href="${WA}" target="_blank" rel="noopener"><span class="contact-ico">${I.wa}</span><span><small>WhatsApp</small>${esc(R.whatsappDisplay)}</span></a>
+          <a class="contact-card" href="${WA}" target="_blank" rel="noopener"><span class="contact-ico">${I.wa}</span><span><small>WhatsApp · Bestellungen</small>${esc(R.whatsappDisplay)}</span></a>
           <a class="contact-card" href="${MAPS}" target="_blank" rel="noopener noreferrer"><span class="contact-ico">${I.pin}</span><span><small>Route planen</small>In Google Maps öffnen</span></a>
         </div>
         <p class="fine">Der Kartenlink öffnet Google Maps in einem neuen Fenster; erst dann werden Daten an Google übermittelt.</p>`;
@@ -732,7 +732,7 @@ ${orderMainHtml(root)}
           <div class="side-card">
             <h2 class="h-sm">Lieber direkt bestellen?</h2>
             <a class="contact-card" href="${TEL}"><span class="contact-ico">${I.phone}</span><span><small>Anrufen</small>${esc(R.phoneDisplay)}</span></a>
-            <a class="contact-card" href="${WA}" target="_blank" rel="noopener"><span class="contact-ico">${I.wa}</span><span><small>WhatsApp</small>${esc(R.whatsappDisplay)}</span></a>
+            <a class="contact-card" href="${WA}" target="_blank" rel="noopener"><span class="contact-ico">${I.wa}</span><span><small>WhatsApp · Bestellungen</small>${esc(R.whatsappDisplay)}</span></a>
             <p class="sheet-status"><span class="status-dot" data-open-dot></span><span data-open-status-long></span></p>
           </div>
           <div class="side-card side-card-yellow">
@@ -768,7 +768,9 @@ built.push(page({
         <p class="fine" role="status" data-zone-result></p>
         <div class="table-card reveal" data-delivery-table></div>
         <ul class="delivery-notes" data-delivery-notes></ul>
-        <p class="fine">* Grenzlage. Die genaue Adresse bitte mit Shahi klären. Für Oberstadion fragen Sie bitte vorab bei uns nach. ${OP.presentation ? "Testmodus – alle Zuordnungen sind vorläufig. Es wird keine Bestellung versendet." : "Die Lieferbarkeit hängt von der konkreten Adresse ab."}</p>
+        <p class="fine">* In Grenzlagen prüfen wir die genaue Adresse und den Lieferpreis vorab.</p>
+        <p class="fine"><strong>Lieferung auf Anfrage</strong> · ${D.delivery.onRequest.map(esc).join(", ")}. Bitte nennen Sie uns telefonisch oder per WhatsApp Ihre Straße und Hausnummer.</p>
+        <p class="fine"> ${OP.presentation ? "Testmodus – alle Zuordnungen sind vorläufig. Es wird keine Bestellung versendet." : "Die Lieferbarkeit hängt von der konkreten Adresse ab."}</p>
         <p class="fine">Ortsdaten u. a. © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap-Mitwirkende</a> über Mapcarta. Keine Weitergabe Ihrer Adresse zur Ortssuche.</p>
       </div>
     </section>
@@ -844,9 +846,8 @@ ${ctaBand(root)}`
 /* ===================== Rechtliches ===================== */
 const draftNote = (what) => `<p class="legal-draft" role="note"><strong>Entwurf:</strong> ${what}</p>`;
 const vendorBlock = () => [
-  esc(R.name),
   ph(R.owner, "Name des Betreibers"),
-  esc(R.legalForm),
+  R.representative ? "Vertreten durch " + esc(R.representative) : "",
   esc(R.street),
   esc(R.zip + " " + R.city),
   "Deutschland"
@@ -865,9 +866,8 @@ built.push(page({
     <section class="section section-tight"><div class="container prose legal">
       <h2>Angaben gemäß § 5 DDG</h2>
       <p>${vendorBlock()}</p>
-      ${R.representative ? `<p>Vertretungsberechtigt: ${esc(R.representative)}</p>` : ""}
       <h2>Kontakt</h2>
-      <p>Telefon: <a href="${TEL}">${esc(R.phoneDisplay)}</a><br>E-Mail: ${R.email ? `<a href="mailto:${esc(R.email)}">${esc(R.email)}</a>` : '<span class="ph">[noch offen]</span>'}</p>
+      <p>Telefon: <a href="${TEL}">${esc(R.phoneDisplay)}</a><br>WhatsApp: <a href="${WA}" target="_blank" rel="noopener">${esc(R.whatsappDisplay)}</a><br>E-Mail: ${R.email ? `<a href="mailto:${esc(R.email)}">${esc(R.email)}</a>` : '<span class="ph">[noch offen]</span>'}</p>
       ${registrationDetails ? `<p>${registrationDetails}</p>` : ""}
       ${R.responsibleContent ? `<h2>Verantwortlich für den Inhalt</h2><p>${esc(R.responsibleContent)}</p>` : ""}
       <h2>Verbraucherstreitbeilegung</h2>
@@ -886,7 +886,7 @@ built.push(page({
       <p>Mit dieser Datenschutzerklärung informieren wir Sie darüber, welche personenbezogenen Daten beim Besuch dieser Website sowie bei einer Kontaktaufnahme oder Bestellanfrage verarbeitet werden. Personenbezogene Daten sind alle Informationen, die sich auf eine identifizierte oder identifizierbare Person beziehen.</p>
 
       ${h("Verantwortlicher")}
-      <p>Verantwortlich im Sinne von Art. 4 Nr. 7 DSGVO ist:<br>${ph(R.owner, "Name des Inhabers bzw. Firma")} (${R.legalForm ? esc(R.legalForm) + ", " : ""}handelnd unter ${esc(R.name)})<br>${esc(R.street)}, ${esc(R.zip)} ${esc(R.city)}, Deutschland<br>Telefon: <a href="${TEL}">${esc(R.phoneDisplay)}</a><br>E-Mail: ${R.email ? `<a href="mailto:${esc(R.email)}">${esc(R.email)}</a>` : ph(null, "E-Mail-Adresse")}</p>
+      <p>Verantwortlich im Sinne von Art. 4 Nr. 7 DSGVO ist:<br>${vendorBlock()}<br>Telefon: <a href="${TEL}">${esc(R.phoneDisplay)}</a><br>E-Mail: ${R.email ? `<a href="mailto:${esc(R.email)}">${esc(R.email)}</a>` : ph(null, "E-Mail-Adresse")}</p>
 
       ${h("Hosting über GitHub Pages und technische Zugriffsdaten")}
       <p>Diese Website ist eine rein statische Website. Sie wird über den Dienst GitHub Pages der GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA, bereitgestellt. Beim Aufruf der Website verarbeitet GitHub technisch notwendige Daten, damit die Seiten ausgeliefert und vor Missbrauch geschützt werden können. Dazu gehören insbesondere Ihre IP-Adresse, Datum und Uhrzeit des Zugriffs, die aufgerufene Seite oder Datei, Browsertyp und Betriebssystem. Nach Angaben von GitHub werden die IP-Adressen der Besucher von GitHub-Pages-Seiten zu Sicherheitszwecken protokolliert und gespeichert. Wir selbst erhalten diese Protokolle nicht und werten keine Zugriffsdaten aus.</p>
@@ -913,7 +913,7 @@ built.push(page({
       <p>Bei der Nutzung von WhatsApp werden Daten auch durch den Anbieter, die WhatsApp Ireland Limited (Irland), verarbeitet. Dabei kann eine Übermittlung in Drittländer, insbesondere in die USA, stattfinden. Die Muttergesellschaft Meta Platforms, Inc. ist nach dem EU-U.S. Data Privacy Framework zertifiziert. Einzelheiten finden Sie in der <a href="https://www.whatsapp.com/legal/privacy-policy-eea" target="_blank" rel="noopener">Datenschutzrichtlinie von WhatsApp</a>. Wenn Sie WhatsApp nicht nutzen möchten, können Sie uns gerne telefonisch unter <a href="${TEL}">${esc(R.phoneDisplay)}</a> erreichen.</p>
 
       ${h("Kontakt per Telefon" + (R.email ? " und E-Mail" : ""))}
-      <p>Wenn Sie uns anrufen${R.email ? " oder eine E-Mail schreiben" : ""}, verarbeiten wir die von Ihnen mitgeteilten Daten (z. B. Name, Telefonnummer, Inhalt Ihres Anliegens, Bestell- und Lieferangaben), soweit dies zur Bearbeitung erforderlich ist. Die Telefon- und E-Mail-Links auf der Website öffnen lediglich die entsprechende Anwendung auf Ihrem Gerät; die Website selbst betreibt kein Kontaktformular. ${R.email ? "" : '<span class="ph">[E-Mail-Anbieter angeben, sobald eine E-Mail-Adresse feststeht – vom Betreiber zu ergänzen]</span> '}Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO bei Anfragen im Zusammenhang mit einer Bestellung, im Übrigen Art. 6 Abs. 1 lit. f DSGVO.</p>
+      <p>Wenn Sie uns anrufen${R.email ? " oder eine E-Mail schreiben" : ""}, verarbeiten wir die von Ihnen mitgeteilten Daten (z. B. Name, Telefonnummer, Inhalt Ihres Anliegens, Bestell- und Lieferangaben), soweit dies zur Bearbeitung erforderlich ist. Die Telefon- und E-Mail-Links auf der Website öffnen lediglich die entsprechende Anwendung auf Ihrem Gerät; die Website selbst betreibt kein Kontaktformular. ${R.email ? (R.email.endsWith("@gmail.com") ? "Für den Empfang und die Bearbeitung Ihrer E-Mails nutzen wir Gmail von Google. " : "") : '<span class="ph">[E-Mail-Anbieter angeben, sobald eine E-Mail-Adresse feststeht – vom Betreiber zu ergänzen]</span> '}Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO bei Anfragen im Zusammenhang mit einer Bestellung, im Übrigen Art. 6 Abs. 1 lit. f DSGVO.</p>
 
       ${h("Link zu Google Maps")}
       <p>Die Website bindet keine Karte ein. Erst wenn Sie auf „In Google Maps öffnen“ klicken, wird Google Maps (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland) in einem neuen Fenster aufgerufen. Ab dann gelten die <a href="https://policies.google.com/privacy?hl=de" target="_blank" rel="noopener">Datenschutzhinweise von Google</a>.</p>
@@ -922,7 +922,7 @@ ${reviewOk ? `
       <p>Über „Jetzt auf Google bewerten“ gelangen Sie zum Google-Unternehmensprofil von ${esc(R.name)}. Der Link öffnet eine Seite von Google (Google Ireland Limited) in einem neuen Fenster; vorher werden keine Daten an Google übermittelt. Für die Verarbeitung auf den Seiten von Google gelten die <a href="https://policies.google.com/privacy?hl=de" target="_blank" rel="noopener">Datenschutzhinweise von Google</a>.</p>` : ""}
 
       ${h("Empfänger der Daten")}
-      <p>Personenbezogene Daten geben wir nur weiter, soweit dies für den Betrieb der Website, die Kommunikation, die Bearbeitung und Ausführung Ihrer Bestellung oder zur Erfüllung gesetzlicher Pflichten erforderlich ist. Empfänger können insbesondere sein: der Hostinganbieter GitHub, der Kommunikationsdienst WhatsApp, unsere Mitarbeitenden im Rahmen der Bestellbearbeitung und Lieferung, unsere Steuerberatung sowie – im gesetzlich vorgeschriebenen Umfang – Behörden. Eine Weitergabe zu Werbezwecken findet nicht statt.</p>
+      <p>Personenbezogene Daten geben wir nur weiter, soweit dies für den Betrieb der Website, die Kommunikation, die Bearbeitung und Ausführung Ihrer Bestellung oder zur Erfüllung gesetzlicher Pflichten erforderlich ist. Empfänger können insbesondere sein: der Hostinganbieter GitHub, der Kommunikationsdienst WhatsApp, ${R.email?.endsWith("@gmail.com") ? "Google als Anbieter von Gmail, " : ""}unsere Mitarbeitenden im Rahmen der Bestellbearbeitung und Lieferung, unsere Steuerberatung sowie – im gesetzlich vorgeschriebenen Umfang – Behörden. Eine Weitergabe zu Werbezwecken findet nicht statt.</p>
 
       ${h("Speicherdauer")}
       <p>Wir speichern personenbezogene Daten nur so lange, wie es für die genannten Zwecke erforderlich ist. Daten aus Bestellanfragen löschen wir, sobald sie für die Abwicklung und etwaige Rückfragen nicht mehr benötigt werden, es sei denn, gesetzliche Aufbewahrungspflichten (insbesondere nach Handels- und Steuerrecht für Buchungsbelege) stehen dem entgegen. <span class="ph">[Konkrete Löschfristen für WhatsApp-Chats und Bestelldaten – vom Betreiber zu ergänzen]</span> Die im Browser gespeicherten Daten werden wie in Abschnitt 4 beschrieben gelöscht.</p>
@@ -951,7 +951,7 @@ built.push(page({
     <section class="section section-tight"><div class="container prose legal">
       ${draftNote("Die Angaben zu Speisen, Getränken und zum Widerrufsformular müssen vor Eröffnung ergänzt und geprüft werden.")}
       <h2>Fragen zu Ihrer Bestellung</h2>
-      <p>Sie erreichen uns unter <a href="${TEL}">${esc(R.phoneDisplay)}</a> oder in der ${esc(R.street)}, ${esc(R.zip)} ${esc(R.city)}.</p>
+      <p>Sie erreichen uns unter <a href="${TEL}">${esc(R.phoneDisplay)}</a>${R.email ? `, per E-Mail an <a href="mailto:${esc(R.email)}">${esc(R.email)}</a>` : ""} oder in der ${esc(R.street)}, ${esc(R.zip)} ${esc(R.city)}.</p>
       <p><a href="${root}bestellinformationen.html#widerruf">Zu den Bestellinformationen</a></p>
     </div></section>`
 }));
