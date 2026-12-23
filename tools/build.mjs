@@ -153,7 +153,7 @@ function header(root, active) {
   <header class="site-header">
     <div class="topbar">
       <div class="container topbar-inner">
-        <span class="topbar-claim">${esc(CLAIM)}</span>
+        <span class="topbar-claim">${OP.presentation ? "Testmodus · Kein Versand" : esc(CLAIM)}</span>
         <span class="topbar-status"><span class="status-dot" data-open-dot></span><span data-open-status-long>Öffnungszeiten: ${esc(hoursSummary(", "))}${restShort ? ", " + esc(restShort) : ""}</span></span>
         <a class="topbar-tel" href="${TEL}">${I.phone}<span>${esc(R.phoneDisplay)}</span></a>
       </div>
@@ -271,7 +271,7 @@ const HOW_TEXT = (root) => `<p>Sie stellen Ihre Bestellung auf unserer Website z
               <ul class="order-info-facts">
                 <li><strong>Korrigieren:</strong> Bis zum Absenden jederzeit hier im Warenkorb oder über „Zurück und ändern“ in der Bestellübersicht.</li>
                 <li><strong>Vertragssprache:</strong> Deutsch.</li>
-                <li><strong>Speichern:</strong> Die Website selbst speichert keine Bestellungen. Ihre Bestellung bleibt als Nachricht in Ihrem WhatsApp-Chat mit uns erhalten; die Bestellübersicht können Sie vorher drucken oder als PDF speichern.</li>
+                <li><strong>Speichern:</strong> Der Warenkorb bleibt vorübergehend im Browser. Ihre Bestellung bleibt als Nachricht in Ihrem WhatsApp-Chat mit uns erhalten; die Bestellübersicht können Sie vorher drucken oder als PDF speichern.</li>
 
               </ul>`;
 const orderMainHtml = (root) => `        <div class="order-main">
@@ -311,11 +311,14 @@ const orderMainHtml = (root) => `        <div class="order-main">
               <label><input type="radio" name="mode" value="Lieferung" data-mode><span>Lieferung</span></label>
             </div>
             <p class="cart-min" data-delivery-off hidden></p>
+            <label class="field" data-place-filter hidden><span>Lieferort filtern <small>(optional)</small></span><input type="search" placeholder="Ort, Gemeinde oder PLZ" autocomplete="off" data-place-search><small data-place-result role="status"></small></label>
             <label class="field" data-place-field hidden><span>Lieferort <b class="req" aria-hidden="true">*</b></span><select data-f-place aria-required="true"></select></label>
             <p class="cart-min" data-cart-min hidden></p>
-            <p class="fine place-hint" data-place-hint hidden>Ihr Ort ist nicht aufgeführt? Dorthin können wir leider nicht online liefern – gerne zur Abholung, oder fragen Sie telefonisch unter <a href="${TEL}">${esc(R.phoneDisplay)}</a> nach.</p>
+            <p class="cart-min" data-radius-note hidden role="status">* Grenzlage bei 12 km. Die genaue Adresse muss Shahi prüfen.</p>
+            <p class="fine place-hint" data-place-hint hidden>Bis 12 km Luftlinie ab Bachgasse 17. Die Ortsmitte dient zur Orientierung. Fehlt Ihr Ort, wählen Sie Abholung oder fragen Sie bei Shahi nach.</p>
 
             <h2 class="h-red h-sm">Ihre Angaben</h2>
+            <p class="fine">${OP.presentation ? "Nur Beispieldaten verwenden. Ihre Eingaben bleiben auf dieser Seite." : "Wir verwenden Ihre Angaben für die Bestellung. Beim Öffnen von WhatsApp wird der Bestelltext an WhatsApp übermittelt. Sie können auch telefonisch bestellen."} <a href="${root}datenschutz.html" target="_blank" rel="noopener noreferrer">Datenschutzerklärung</a></p>
             <div class="field-grid">
               <label class="field"><span>Name <b class="req" aria-hidden="true">*</b></span><input type="text" autocomplete="name" maxlength="80" required aria-required="true" data-f-name></label>
               <label class="field"><span>Telefon <b class="req" aria-hidden="true">*</b> <small>(für Rückfragen)</small></span><input type="tel" autocomplete="tel" inputmode="tel" maxlength="24" required aria-required="true" data-f-phone></label>
@@ -442,8 +445,8 @@ function page({ file, title, desc, active, body, dialog = false, bodyClass = "" 
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="${CSP}">
-  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>${esc(title)}</title>
+  <meta name="referrer" content="no-referrer">
   <meta name="description" content="${esc(desc)}">
   <meta name="robots" content="${ROBOTS}">
   <meta name="theme-color" content="#151A0E">
@@ -452,7 +455,7 @@ function page({ file, title, desc, active, body, dialog = false, bodyClass = "" 
   <link rel="apple-touch-icon" href="${root}assets/logo/apple-touch-icon.png?v=${CSS_VERSION}">
   <link rel="stylesheet" href="${root}assets/css/styles.css?v=${CSS_VERSION}">
 </head>
-<body class="${bodyClass}" data-page="${active}">
+<body class="${bodyClass}${OP.presentation ? " preview-site" : ""}" data-page="${active}">
   ${header(root, active)}
   <main id="inhalt">
 ${body(root)}
@@ -467,7 +470,8 @@ ${body(root)}
 `;
   const out = path.join(ROOT, file);
   fs.mkdirSync(path.dirname(out), { recursive: true });
-  fs.writeFileSync(out, html);
+  const output = OP.presentation ? html.replace(/href="(?:tel:|https:\/\/wa\.me\/)[^"]*"/g, 'aria-disabled="true" title="Kontakt im Testmodus deaktiviert"').replace(/autocomplete="(?:name|tel|street-address|address-line1|address-line2)"/g, 'autocomplete="off"') : html;
+  fs.writeFileSync(out, output);
   return file;
 }
 
@@ -610,7 +614,7 @@ built.push(page({
         <div class="reveal">
           <p class="eyebrow eyebrow-light">Lieferservice &amp; Abholung</p>
           <h2>Wir liefern in ${esc(R.cityShort)} und Umgebung</h2>
-          <p>Lieferzeit je nach Entfernung 20–90 Minuten. Mindestbestellwert und Lieferkosten richten sich nach der Entfernung.</p>
+          <p>Bis zu 12 km Luftlinie ab der Bachgasse in Biberach. Lieferzeit etwa 20–90 Minuten. Finden Sie Ihren Ort und die passenden Lieferkosten.</p>
           <a class="btn btn-accent" href="${root}lieferservice.html">Liefergebiete ansehen</a>
         </div>
         <ul class="zone-pills reveal" data-zone-pills></ul>
@@ -759,9 +763,13 @@ built.push(page({
     <section class="section zones-section">
       <div class="container">
         <h2 class="h-red">Liefergebiete &amp; Konditionen</h2>
+        <p>Bis zu <strong>12 km Luftlinie</strong> ab Bachgasse 17, Biberach. Die Zuordnung richtet sich näherungsweise nach der Ortsmitte. Für Biberacher Ortsteile gilt der Stadttarif.</p>
+        <label class="field zone-search"><span>Ort, Gemeinde oder PLZ suchen</span><input type="search" data-zone-search placeholder="z. B. Warthausen oder 88447" autocomplete="off"></label>
+        <p class="fine" role="status" data-zone-result></p>
         <div class="table-card reveal" data-delivery-table></div>
         <ul class="delivery-notes" data-delivery-notes></ul>
-        <p class="fine">Die Entfernungszonen gelten ab ${esc(R.street)}. Welche Orte genau dazugehören, bestätigen wir vor der Eröffnung – online wählbar sind nur bestätigte Orte. Fragen beantworten wir gern telefonisch unter <a href="${TEL}">${esc(R.phoneDisplay)}</a>.</p>
+        <p class="fine">* Grenzlage. Die genaue Adresse bitte mit Shahi klären. ${OP.presentation ? "Testmodus – alle Zuordnungen sind vorläufig. Es wird keine Bestellung versendet." : "Die Lieferbarkeit hängt von der konkreten Adresse ab."}</p>
+        <p class="fine">Ortsdaten u. a. © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap-Mitwirkende</a> über Mapcarta. Keine Weitergabe Ihrer Adresse zur Ortssuche.</p>
       </div>
     </section>
     <section class="section">
@@ -879,17 +887,20 @@ built.push(page({
       <p>Die Verbindung zur Website ist per HTTPS verschlüsselt. Bitte beachten Sie, dass sich Sicherheitsrisiken bei der Datenübertragung im Internet nie vollständig ausschließen lassen.</p>
 
       ${h("Keine Cookies, kein Tracking, keine externen Inhalte")}
-      <p>Diese Website setzt keine Cookies, verwendet keine Analyse-, Werbe- oder Trackingdienste und lädt keine Schriften, Karten, Videos oder Skripte von fremden Servern nach. Alle Inhalte werden direkt mit der Website ausgeliefert. Ein Einwilligungsbanner ist daher nicht erforderlich.</p>
+      <p>Diese Website setzt keine Cookies, verwendet keine Analyse-, Werbe- oder Trackingdienste und lädt keine Schriften, Karten, Videos oder Skripte von fremden Servern nach. Alle Inhalte werden direkt mit der Website ausgeliefert.</p>
 
       ${h("Warenkorb – Speicherung in Ihrem Browser")}
+      ${OP.presentation ? `<p><strong>Testmodus ohne Bestellversand.</strong> Verwenden Sie ausschließlich Testdaten. Erst wenn Sie ein Gericht hinzufügen, werden Ihre Auswahl, Varianten, Extras, Hinweise, Mengen, Zeitpunkt und eine zufällige Referenz im Sitzungsspeicher des Tabs abgelegt (shahi-demo-cart-v2). So bleibt die Auswahl beim Seitenwechsel erhalten. Der Warenkorb lässt sich jederzeit leeren und wird nach 12 Stunden Inaktivität beim nächsten Seitenaufruf verworfen. Die Kontakt- und Adressfelder werden von der Website nicht in den Browserspeicher geschrieben. Der Eröffnungshinweis setzt keinen Merker.</p>` : `
       <p>Damit Ihre Auswahl beim Wechsel zwischen den Seiten erhalten bleibt, speichert die Website Daten ausschließlich lokal in Ihrem Browser. Diese Daten werden nicht automatisch an uns oder an Dritte übertragen.</p>
       <ul>
         <li><strong>Warenkorb</strong> (localStorage, Schlüssel „shahi-cart-v1“): ausgewählte Gerichte, Mengen, Varianten, Extras und Hinweise zum Gericht, der Zeitpunkt der letzten Änderung sowie eine zufällig erzeugte Bestellreferenz (Jahr, Monat und acht Zufallszeichen – ohne Bezug zu Name, Telefonnummer oder IP-Adresse), die Ihrer Bestellanfrage zur Zuordnung dient. Name, Telefonnummer und Adresse sind darin nicht enthalten. Der Warenkorb wird spätestens ${OP.cartHours || 12} Stunden nach der letzten Änderung beim nächsten Seitenaufruf automatisch gelöscht, außerdem sofort, wenn Sie ihn leeren.</li>
         <li><strong>Ihre Angaben im Bestellformular</strong> (sessionStorage, Schlüssel „shahi-form-v1“): Name, Telefonnummer, Bestellart, Lieferort, Lieferadresse mit Adresszusatz und Anmerkung. Diese Angaben bleiben nur in dem geöffneten Browser-Tab erhalten und werden gelöscht, sobald Sie den Tab bzw. Browser schließen, „Warenkorb und Angaben löschen“ oder „Neue Bestellung beginnen“ wählen.</li>
       </ul>
+      `}
       <p>Die Speicherung ist für den von Ihnen gewünschten Warenkorb unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Soweit dabei personenbezogene Daten verarbeitet werden, ist Rechtsgrundlage Art. 6 Abs. 1 lit. b DSGVO (Vorbereitung einer von Ihnen gewünschten Bestellung). Sie können die Daten zusätzlich jederzeit über die Einstellungen Ihres Browsers löschen.</p>
 
       ${h("Bestellung über WhatsApp")}
+      ${OP.presentation ? "<p>Die folgenden Informationen beschreiben den geplanten Betrieb. In dieser Vorführung sind Versand und direkte WhatsApp-Kontakte deaktiviert.</p>" : ""}
       <p>Über den Warenkorb können Sie Gerichte auswählen, Abholung oder Lieferung wählen, eine Wunschzeit angeben und eine Bestellübersicht prüfen. Mit „Weiter zu WhatsApp“ öffnet sich WhatsApp bzw. WhatsApp Web mit einer vorbereiteten Nachricht an unsere WhatsApp-Nummer ${esc(R.whatsappDisplay)}. Die Bestell- und Kontaktangaben sind dabei im aufgerufenen Link enthalten und werden <strong>bereits beim Öffnen des Links</strong> an WhatsApp übergeben. An uns übermittelt wird die Nachricht erst, wenn Sie sie in WhatsApp selbst absenden. Alternativ können Sie den Bestelltext kopieren; er wird dabei nur in die Zwischenablage Ihres Geräts gelegt.</p>
       <p>Senden Sie uns die Nachricht, verarbeiten wir die darin enthaltenen Angaben (insbesondere Bestellreferenz, Name, Telefonnummer, bestellte Gerichte, Bestellart, Lieferadresse, Wunschzeit und Anmerkungen), um Ihre Anfrage zu prüfen, die Bestellung individuell zu bestätigen oder abzulehnen und sie auszuführen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO; bei allgemeinen Anfragen Art. 6 Abs. 1 lit. f DSGVO (Interesse an der Beantwortung von Anfragen). Auf der Website findet keine Zahlung statt.</p>
       <p>Bei der Nutzung von WhatsApp werden Daten auch durch den Anbieter, die WhatsApp Ireland Limited (Irland), verarbeitet. Dabei kann eine Übermittlung in Drittländer, insbesondere in die USA, stattfinden. Die Muttergesellschaft Meta Platforms, Inc. ist nach dem EU-U.S. Data Privacy Framework zertifiziert. Einzelheiten finden Sie in der <a href="https://www.whatsapp.com/legal/privacy-policy-eea" target="_blank" rel="noopener">Datenschutzrichtlinie von WhatsApp</a>. Wenn Sie WhatsApp nicht nutzen möchten, können Sie uns gerne telefonisch unter <a href="${TEL}">${esc(R.phoneDisplay)}</a> erreichen.</p>
@@ -955,7 +966,7 @@ built.push(page({
         ${zones.map((z) => `<tr><td>${esc(z.name)}</td><td>${euro(z.minOrder)}</td><td>${euro(z.fee)}</td></tr>`).join("")}
       </tbody></table>
       <h2>Lieferbedingungen</h2>
-      <p>Wir liefern nur innerhalb unserer <a href="${root}lieferservice.html">Liefergebiete</a> (Entfernungszonen ab ${esc(R.street)}); online wählbar sind nur bestätigte Orte. Liegt Ihre Adresse außerhalb, ist online nur die Abholung möglich. Bestellungen nehmen wir während der Öffnungszeiten ${cutSentence} an${restLower ? ", " + restLower : ""}. Vorbestellungen außerhalb der Öffnungszeiten sind derzeit nicht möglich. Die Lieferung erfolgt ohne Teller, Besteck und Dekoration.</p>
+      <p>Wir liefern nur innerhalb unserer <a href="${root}lieferservice.html">Liefergebiete</a> (Entfernungszonen ab ${esc(R.street)}); ${OP.presentation ? "im Testmodus sind die Orte vorläufig" : "online wählbar sind nur bestätigte Orte"}. Liegt Ihre Adresse außerhalb, ist online nur die Abholung möglich. Bestellungen nehmen wir während der Öffnungszeiten ${cutSentence} an${restLower ? ", " + restLower : ""}. Vorbestellungen außerhalb der Öffnungszeiten sind derzeit nicht möglich. Die Lieferung erfolgt ohne Teller, Besteck und Dekoration.</p>
       <p>${FRESH_TEXT}</p>
       <h2>Zahlung</h2>
       <p>${payText} ${payKnown ? "" : '<span class="ph">[Akzeptierte Zahlungsarten (z. B. bar bei Abholung/Lieferung, Karte) – vom Betreiber zu ergänzen]</span>'}</p>
@@ -1049,7 +1060,7 @@ ${rows.length} Punkte, davon ${rows.filter((r) => r[3]).length} sperrend.
 |---|---|---|---|
 ${rows.map((r) => `| ${r[0].replace(/\|/g, "\\|")} | ${r[1]} | ${r[2].replace(/\|/g, "\\|")} | ${r[3] ? "ja" : ""} |`).join("\n")}
 
-## Lieferorte ohne Bestätigung (online nicht wählbar)
+## Lieferorte ohne Bestätigung (nur zur Vorführung wählbar)
 
 ${unconfirmed.length ? unconfirmed.map((x) => "- " + x).join("\n") : "– keine –"}
 

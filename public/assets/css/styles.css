@@ -1804,3 +1804,19 @@ details.bon-terms[open] > summary { margin-bottom: .35rem; }
   .opening[open] { animation: opening-in .46s var(--spring) both; }
   @keyframes opening-in { from { opacity: 0; transform: translateY(28px) scale(.91); } to { opacity: 1; transform: none; } }
 }
+
+/* Lieferortsuche und Präsentationsstatus */
+.zone-search { max-width: 32rem; margin-top: 1.25rem; }
+.area-list { padding: 0; margin: .7rem 0 0; list-style: none; font-size: .94rem; font-weight: 400; overflow-wrap: anywhere; }
+.area-list li + li { margin-top: .55rem; }
+.area-list b { color: var(--green-deep); font-size: .85rem; }
+.delivery-table td { vertical-align: top; }
+[data-place-field], [data-place-filter] { min-width: 0; }
+[data-place-filter] input, [data-place-field] select { width: 100%; min-width: 0; font-size: 1rem; }
+.preview-site .topbar-claim { display: block; color: var(--lime); letter-spacing: .06em; font-size: .75rem; }
+.preview-site .topbar-status, .preview-site .side-cta-item[aria-disabled] { display: none; }
+.preview-site a[aria-disabled] { cursor: default; }
+@media (max-width: 600px) {
+  .preview-site .topbar-inner { justify-content: center; }
+  .preview-site .topbar-tel { display: none; }
+}

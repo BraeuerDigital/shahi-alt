@@ -6,25 +6,26 @@ const read = f=>fs.readFileSync(new URL('../public/assets/js/'+f,import.meta.url
 const menu=read('menu-data.js'), app=read('app.js');
 const storage=()=>{ const m=new Map(); return {setItem:(k,v)=>m.set(k,v),getItem:k=>m.get(k),removeItem:k=>m.delete(k)}; };
 const localStorage=storage(),sessionStorage=storage();
-function init(search) {
+function init(search, presentation=true) {
   const el={addEventListener(){},classList:{add(){},toggle(){}},getAttribute(){return ""}};
   const document={...el,body:el,documentElement:el,querySelectorAll:()=>[],querySelector:s=>[".site-header",".nav-toggle"].includes(s)?el:null};
   const ctx=vm.createContext({window:{...el,crypto:webcrypto},document,console,setInterval(){},localStorage,sessionStorage,location:{search},URLSearchParams});
   vm.runInContext(menu,ctx);
-  vm.runInContext(app.replace(/\}\)\(\);\s*$/, 'window.test={items,cart,GROUPS,lineCalc,sanitizeSel,selValid,addToCart,replaceLine,totals,modeAvailable,waUrl,DEMO,dishHtml,selectionSum};})();'),ctx);
+  if (!presentation) ctx.window.SHAHI_DATA.operation.presentation=false;
+  vm.runInContext(app.replace(/\}\)\(\);\s*$/, 'window.test={items,cart,GROUPS,lineCalc,sanitizeSel,selValid,addToCart,replaceLine,totals,modeAvailable,waUrl,DEMO,places,matchingPlaces,zones,selectPlace: (p)=>{linesEl=true;F.place={value:p};document.querySelector=s=>s==="[data-mode]:checked"?{value:"Lieferung"}:null;return totals();},dishHtml,selectionSum};})();'),ctx);
   return {...ctx.window.test, data:ctx.window.SHAHI_DATA};
 }
-const normal=init('');
+const normal=init('',false);
 assert(!normal.modeAvailable('Abholung'));
 assert(!normal.items.some(i=>i.groups.includes('ueberb-extra')));
-const demo=init('?demo=1');
+const demo=init('');
 assert(demo.modeAvailable('Lieferung') && demo.modeAvailable('Abholung'));
 assert.equal(demo.waUrl('Demo'),'');
 const {items,data,GROUPS:G}=demo;
 assert.equal(items.length,166);
 assert.equal(data.categories.length,16);
-const priceHash=createHash('sha256').update(JSON.stringify([data.items.map(i=>[i.id,i.nr,i.prices,i.pfand]),data.delivery,data.hours])).digest('hex');
-assert.equal(priceHash,"adf4fcb272841190f8770e5e4c9427fb31b8d62eb973e8b2594acd4051862761", "Shahi-Preise, Pfand oder Liefer- und Öffnungszeiten weichen vom Ausgangsstand ab");
+const priceHash=createHash('sha256').update(JSON.stringify([data.items.map(i=>[i.id,i.nr,i.prices,i.pfand]),data.delivery.zones.map(z=>[z.id,z.minOrder,z.fee]),data.hours])).digest('hex');
+assert.equal(priceHash,"c073448e5ed449d7eb230ed68eef033f97881984b8737bb81e6f1e177aa6905a", "Shahi-Preise, Pfand oder Liefer- und Öffnungszeiten weichen vom Ausgangsstand ab");
 const get=nr=>items.find(i=>i.nr===nr);
 function calc(nr,sel={},v=0,qty=1){
   const it=get(nr), clean=demo.sanitizeSel(it,sel,v);
@@ -76,5 +77,24 @@ assert.equal(restored.totals().grand,7110);
 assert.equal(restored.cart[0].sel['platte-sossen'].join(), '1,1,2,3');
 restored.replaceLine(restored.cart[0],0,plate,1,'');
 assert.equal(restored.totals().grand,5710);
-assert.equal(init('?demo=0').cart.length,0);
+assert.equal(init('',false).cart.length,0);
+assert(init('?demo=0').DEMO);
+assert.equal(localStorage.getItem('shahi-demo-cart-v2'),undefined);
+assert.equal(demo.places.length,95);
+assert.equal(new Set(demo.places.map(p=>p.name)).size,95);
+assert.equal(demo.matchingPlaces('Rissegg')[0].name,'Rißegg');
+assert.equal(demo.matchingPlaces('Aepfingen')[0].zip,'88437');
+assert.equal(demo.matchingPlaces('88447').length,8);
+assert.equal(demo.matchingPlaces('Reinstetten')[0].zip,'88416');
+assert.equal(demo.matchingPlaces('außerhalb').length,0);
+for (const p of demo.places) {
+  const t=restored.selectPlace(p.name);
+  assert.equal(t.fee,[100,200,300][p.zone]);
+  assert.equal(t.zone.minOrder,[1500,2500,4500][p.zone]);
+  assert.equal(t.grand,5710+t.fee);
+}
+assert.equal(restored.selectPlace('').feeOpen,true);
+assert.equal(demo.places.some(p=>p.name==='Ochsenhausen'||p.name==='Steinhausen an der Rottum'),false);
+assert.equal(demo.places.find(p=>p.name==='Oberstadion').border,true);
+console.log("Alle Lieferorte, Versandblockade, PLZ-Suche und Tarifstufen OK");
 console.log(items.length,'Positionen,',variants,'Preise, Auswahlregeln, Bon, Warenkorb und Vorschautrennung OK');

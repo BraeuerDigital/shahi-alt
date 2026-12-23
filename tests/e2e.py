@@ -47,6 +47,7 @@ def eur(c): return f"{c // 100},{c % 100:02d} €"
 
 # ---------------------------------------------------------------- Daten-Patches (nur im Test)
 LIVE = """
+D.operation.presentation = false;
 D.operation.mode = "geoeffnet";
 Object.assign(D.restaurant, { owner: "Test Inhaber", legalForm: "Einzelunternehmen", email: "test@example.org" });
 D.payment = { methods: ["bar"], note: null };
@@ -145,25 +146,31 @@ def main():
         s.close()
 
         # ============ B. Eröffnungsmodus (Originaldaten) ============
-        print("B. Vor-Eröffnungsmodus")
-        s = Site(browser, time=MON_18)
-        pg = s.go("speisekarte/pizza.html")
-        check("Eröffnungsdatum in Kopfzeile", "15. Januar 2027" in pg.inner_text(".topbar"))
-        check("Dialog direkt auf der Speisekarte", pg.is_visible("#opening[open]"))
+        print("B. Präsentation ohne Versand")
+        s = Site(browser, time=TUE_18)
+        pg = s.go("index.html")
+        check("Eröffnung sichtbar", pg.is_visible("#opening[open]"))
         pg.keyboard.press("Escape")
-        pg.wait_for_selector("#opening", state="hidden")
-        pg.reload()
-        check("Eröffnungshinweis erscheint nur einmal", not pg.is_visible("#opening"))
+        check("Keine Speicherung beim Einstieg", pg.evaluate("!localStorage.length && !sessionStorage.length && !document.cookie"))
+        pg = s.go("lieferservice.html")
+        pg.fill("[data-zone-search]", "88447")
+        check("Liefergebiet filtern", "Warthausen" in pg.inner_text("[data-delivery-table]"))
+        pg = s.go("speisekarte/pizza.html?demo=0")
         add_simple(pg, "pizza-margherita")
-        check("Speisekarte sichtbar, Gericht in den Warenkorb", pg.inner_text(".cart-count") == "1")
-        pg.click(".cart-link"); pg.wait_for_timeout(200)
-        check("Warenkorb-Drawer öffnet", pg.is_visible("#cart-drawer .cart-lines li"))
-        check("Bestellarten gesperrt", pg.eval_on_selector_all("#cart-drawer [data-mode]", "r => r.every(x => x.disabled)"))
-        hint = pg.inner_text("#cart-drawer [data-checkout-hint]")
-        check("Hinweis: Bestellung ab Eröffnung", "Eröffnung" in hint, hint)
-        pg.click("#cart-drawer [data-to-summary]", force=True); pg.wait_for_timeout(200)
-        check("keine Bestellübersicht / kein WhatsApp im Vor-Eröffnungsmodus", not pg.is_visible("#bon-dialog"))
-        check("keine Fehler", not s.errors, s.errors[:3])
+        pg.click(".cart-link")
+        pg.check('[data-mode][value="Lieferung"]')
+        pg.fill("[data-place-search]", "Oberstadion")
+        pg.select_option("[data-f-place]", "Oberstadion")
+        check("Grenze und Mindestwert", pg.is_visible("[data-radius-note]") and "45,00" in pg.inner_text("[data-cart-min]"))
+        pg.fill("[data-place-search]", "88447")
+        check("Ungültige Altwahl gelöscht", not pg.input_value("[data-f-place]"))
+        pg.select_option("[data-f-place]", "Warthausen")
+        pg.check('[data-mode][value="Abholung"]')
+        pg.click("[data-to-summary]")
+        if pg.is_visible("[data-drinks-skip]"): pg.click("[data-drinks-skip]")
+        pg.wait_for_selector("#bon-dialog[open]")
+        check("Kein WhatsApp-Versand", not pg.is_visible("[data-bon-send]") and not pg.locator('a[href^="https://wa.me/"]').count())
+        check("Keine Fremdabrufe oder Fehler", not s.external and not s.errors)
         s.close()
 
         for w in [320, 390, 768, 1440]:
@@ -326,7 +333,7 @@ def main():
         pg = s.go("speisekarte/party-pizza.html")
         check("Party-Pizza mit offener Belagliste: nur telefonisch", pg.get_attribute('[data-add="partypizza-4-belaege"]', "aria-disabled") == "true")
         s.close()
-        s = Site(browser, patch='D.operation.mode = "geoeffnet";', time=MON_18)
+        s = Site(browser, patch='D.operation.presentation=false; D.operation.mode = "geoeffnet";', time=MON_18)
         pg = s.go("speisekarte/pizza.html"); add_simple(pg, "pizza-salami"); pg = s.go("bestellen.html")
         check("ohne Impressum/Zahlungsarten/Steuerstatus keine Online-Bestellung", "freigeschaltet" in pg.inner_text("[data-cart-closed]"), pg.inner_text("[data-cart-closed]"))
         s.close()

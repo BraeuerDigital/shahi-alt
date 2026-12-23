@@ -39,19 +39,10 @@
   var TX = D.tax || {};
   var LEG = D.legend || { allergens: {}, additives: {} };
   var PAGE = document.body.getAttribute("data-page");
-  var TEST = !!R.testMode && /^\d{8,15}$/.test(String(R.testWhatsappNumber || ""));   // Testmodus (menu-data.js)
-  var LIVE = OP.mode === "geoeffnet";
-  // Eigene Sitzung für die Vorführung, nur vor Eröffnung. Kein WhatsApp-Versand.
-  var DEMO = false;
-  if (OP.mode === "vor-eroeffnung" && !TEST) {
-    var demoParam = new URLSearchParams(location.search).get("demo");
-    DEMO = demoParam === "1";
-    try {
-      if (demoParam === "0") sessionStorage.removeItem("shahi-demo");
-      if (DEMO) sessionStorage.setItem("shahi-demo", "1");
-      DEMO = sessionStorage.getItem("shahi-demo") === "1";
-    } catch (e) { /* ohne Sitzung gilt nur der aktuelle Link */ }
-  }
+  // Die Präsentation hat Vorrang. Weder Datum noch URL können den Versand aktivieren.
+  var DEMO = OP.presentation === true;
+  var TEST = !DEMO && !!R.testMode && /^\d{8,15}$/.test(String(R.testWhatsappNumber || ""));
+  var LIVE = !DEMO && OP.mode === "geoeffnet";
   var STRICT = (LIVE || TEST) && OP.blockChecks !== false;     // sperrende Prüfpunkte gelten im Normal- und Testbetrieb
   var MAXQ = OP.maxQty || 50;
   var ROOT = (function () { var b = $(".brand"); return b ? b.getAttribute("href").replace(/index\.html$/, "") : ""; })();
@@ -134,7 +125,7 @@
   });
   var places = [];
   if (D.delivery && D.delivery.delivery !== false) zones.forEach(function (z, zi) {
-    z.places.forEach(function (p) { if (p.confirmed || TEST || DEMO) places.push({ name: p.name, zip: p.zip, zone: zi }); });
+    z.places.forEach(function (p) { if (p.confirmed || TEST || DEMO) places.push({ name: p.name, zip: p.zip, zone: zi, municipality: p.municipality, border: !!p.border }); });
   });
 
   /* ---------------- Header / Navigation ---------------- */
@@ -234,7 +225,7 @@
     var open = inSlot && !closure, paused = !!(H.pause && H.pause.active);
     var ordering = open && !paused && plan.slots.length && n.min < Math.max(plan.cutoff.pickup, plan.cutoff.delivery), text, short;
     var curEnd = open ? plan.slots.filter(function (s) { return n.min >= s[0] && n.min < s[1]; })[0][1] : 0;
-    if (DEMO) return { open: false, ordering: false, day: n.day, now: n, plan: plan, short: "Vorschau", text: "Vorschau · Kein Bestellversand" };
+    if (DEMO) return { open: false, ordering: false, day: n.day, now: n, plan: plan, short: "Testmodus", text: "Testmodus · Kein Versand" };
     if (!LIVE && !TEST) {                                       // Eröffnung in Vorbereitung
       short = openingStatus(n.date);
       text = short + " · Speisekarte online";
@@ -405,21 +396,45 @@
   });
 
   /* ---------------- Lieferkonditionen ---------------- */
-  var placesOf = function (z) {
-    var ok = z.places.filter(function (p) { return p.confirmed; }).map(function (p) { return p.name; });
-    return ok.length ? ok.join(", ") : "";
+  var placeKey = function (value) {
+    return norm(value).replace(/ae/g,"a").replace(/oe/g,"o").replace(/ue/g,"u").replace(/[^a-z0-9]+/g," ").trim();
   };
+  function matchingPlaces(value) {
+    var words = placeKey(value).split(" ");
+    return places.filter(function (p) {
+      var index = placeKey([p.name, p.zip, p.municipality].join(" "));
+      return words.every(function (word) { return index.includes(word); });
+    }).sort(function (a,b) { return a.name.localeCompare(b.name, "de"); });
+  }
   $$("[data-zone-pills]").forEach(function (ul) {
     ul.innerHTML = zones.map(function (z) {
-      return "<li><span>" + esc(z.name) + (placesOf(z) ? " · " + esc(placesOf(z)) : "") + "</span><strong>ab " + money(z.minOrder) + "</strong></li>";
+      return "<li><span>" + esc(z.name) + "</span><strong>ab " + money(z.minOrder) + "</strong></li>";
     }).join("");
   });
   $$("[data-delivery-table]").forEach(function (box) {
-    box.innerHTML = '<table class="delivery-table"><caption class="visually-hidden">Liefergebiete mit Mindestbestellwert und Lieferkosten</caption><thead><tr><th scope="col">Liefergebiet</th><th scope="col">Mindestbestellwert</th><th scope="col">Lieferkosten</th></tr></thead><tbody>' +
-      zones.map(function (z) {
-        return "<tr><td><strong>" + esc(z.name) + "</strong>" + (placesOf(z) ? "<br>" + esc(placesOf(z)) : '<br><span class="fine">Orte werden vor der Eröffnung bestätigt</span>') +
+    var search = $("[data-zone-search]"), result = $("[data-zone-result]");
+    function showZones() {
+      var selection = matchingPlaces(search ? search.value : "");
+      var rows = zones.map(function (z, i) {
+        var local = selection.filter(function (p) { return p.zone === i; });
+        if (!local.length && (selection.length || (search && search.value.trim()))) return "";
+        var groups = {};
+        local.forEach(function (p) {
+          var key = p.zip + " " + p.municipality;
+          (groups[key] || (groups[key] = [])).push(esc(p.name) + (p.border ? " *" : ""));
+        });
+        var list = Object.keys(groups).sort().map(function (k) {
+          return '<li><b>' + esc(k) + '</b><br>' + groups[k].join(" · ") + "</li>";
+        }).join("");
+        return '<tr><td><strong>' + esc(z.name) + '</strong>' + (list ? '<ul class="area-list">' + list + '</ul>' : '<p>Orte werden vor der Eröffnung bestätigt.</p>') +
           '</td><td data-label="Mindestbestellwert"><strong>ab ' + money(z.minOrder) + '</strong></td><td data-label="Lieferkosten">' + money(z.fee) + "</td></tr>";
-      }).join("") + "</tbody></table>";
+      }).join("");
+      box.hidden = !rows;
+      box.innerHTML = rows ? '<table class="delivery-table"><caption class="visually-hidden">Lieferorte, Mindestbestellwert und Lieferkosten</caption><thead><tr><th scope="col">Liefergebiet</th><th scope="col">Mindestbestellwert</th><th scope="col">Lieferkosten</th></tr></thead><tbody>' + rows + "</tbody></table>" : "";
+      if (result) result.textContent = rows ? selection.length + " Treffer" : "Kein Eintrag. Bitte die Adresse mit Shahi klären oder Abholung wählen.";
+    }
+    if (search) search.addEventListener("input",showZones);
+    showZones();
   });
   $$("[data-delivery-notes]").forEach(function (ul) {
     ul.innerHTML = (D.delivery.notes || []).map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("");
@@ -439,9 +454,8 @@
     if (!dialog || !OP.openingDate || location.hash === "#warenkorb" || TEST) return;
     var today = zonedNow().date;
     if (today > OP.openingDate || (LIVE && today < OP.openingDate)) return;
-    var key = "shahi-opening-" + OP.openingDate + (today === OP.openingDate ? "-today" : "");
-    var replay = DEMO && new URLSearchParams(location.search).get("eroeffnung") === "1";
-    try { if (!replay && sessionStorage.getItem(key)) return; } catch (e) { /* privates Fenster */ }
+    // Der Hinweis wird nur auf der Startseite automatisch geöffnet, ohne Browser-Merker.
+    if (PAGE !== "start" && new URLSearchParams(location.search).get("eroeffnung") !== "1") return;
     if (typeof dialog.showModal !== "function") return;
     var label = $("[data-opening-label]", dialog);
     function syncDay() {
@@ -451,7 +465,6 @@
     }
     openDialog(dialog);
     syncDay();
-    try { sessionStorage.setItem(key, "1"); } catch (e) { /* Sitzungsspeicher gesperrt */ }
     var timer = setInterval(syncDay, 30000);
     window.addEventListener("pageshow", syncDay);
     dialog.addEventListener("close", function () {
@@ -677,7 +690,7 @@
      und werden beim Schließen des Tabs bzw. über „Warenkorb leeren“ gelöscht.
      Eigene Schlüssel – getrennt von MINAR und anderen Websites. */
   var CART_KEY = "shahi-cart-v1", FORM_KEY = "shahi-form-v1", CART_TTL = (OP.cartHours || 12) * 3600 * 1000;
-  if (DEMO) { CART_KEY = "shahi-demo-cart-v1"; FORM_KEY = "shahi-demo-form-v1"; }
+  if (DEMO) { CART_KEY = "shahi-demo-cart-v2"; FORM_KEY = "shahi-demo-form-v1"; }
   var sess = {
     get: function (k) { try { return JSON.parse(sessionStorage.getItem(k)); } catch (e) { return null; } },
     set: function (k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* gesperrt */ } },
@@ -736,12 +749,12 @@
     });
   }
   function loadCart() {
-    var raw = store.get(CART_KEY), lines = [];
+    var raw = (DEMO ? sess : store).get(CART_KEY), lines = [];
     if (raw && raw.t && Date.now() - raw.t < CART_TTL) {
       lines = Array.isArray(raw.lines) ? raw.lines : [];
       if (raw.ref && REF_RE.test(raw.ref.id) && /^\d{6}$/.test(raw.ref.ym)) ref = { id: raw.ref.id, ym: raw.ref.ym };
     }
-    else if (raw) lsDel(CART_KEY);
+    else if (raw) (DEMO ? sess.del : lsDel)(CART_KEY);
     var out = [];
     lines.forEach(function (l) {
       if (!l || !Number.isInteger(l.v) || !Number.isInteger(l.qty)) return;
@@ -832,9 +845,9 @@
   function grandHtml(t) { return money(t.grand) + (t.feeOpen ? '<small class="sum-note">zzgl. Lieferkosten</small>' : ""); }
 
   function saveCart() {
-    if (!cart.length) { lsDel(CART_KEY); ref = null; return; }   // leerer Warenkorb beendet den Entwurf
+    if (!cart.length) { (DEMO ? sess.del : lsDel)(CART_KEY); ref = null; return; }   // leerer Warenkorb beendet den Entwurf
     if (!ref) newRef();
-    store.set(CART_KEY, { t: Date.now(), ref: ref, lines: cart.map(function (l) { return { id: l._id, v: l.v, sel: l.sel, qty: l.qty, note: l.note }; }) });
+    (DEMO ? sess : store).set(CART_KEY, { t: Date.now(), ref: ref, lines: cart.map(function (l) { return { id: l._id, v: l.v, sel: l.sel, qty: l.qty, note: l.note }; }) });
   }
   function addToCart(it, v, sel, qty, note) {
     if (!it.orderable) { toast(PHONE_ONLY); return; }
@@ -877,7 +890,7 @@
   function mode() { return ($("[data-mode]:checked") || {}).value || "Abholung"; }
   function currentPlace() { if (!F.place) return null; return places.filter(function (x) { return x.name === F.place.value; })[0] || null; }
   function currentZone() { var p = currentPlace(); return p ? zones[p.zone] : null; }
-  function saveForm() { sess.set(FORM_KEY, { name: F.name.value, phone: F.phone.value, address: F.address.value, address2: F.address2.value, place: F.place.value, note: F.note.value, mode: mode() }); }
+  function saveForm() { if (DEMO) return; sess.set(FORM_KEY, { name: F.name.value, phone: F.phone.value, address: F.address.value, address2: F.address2.value, place: F.place.value, note: F.note.value, mode: mode() }); }
   var TRASH = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M9 3h6l1 2h4v2H4V5h4l1-2Zm-3 6h12l-1 12H7L6 9Zm4 2v8h1.5v-8H10Zm3.5 0v8H15v-8h-1.5Z"/></svg>';
   var sumRow = function (k, v, cls) { return '<div class="' + (cls || "") + '"><dt>' + k + "</dt><dd>" + v + "</dd></div>"; };
 
@@ -995,6 +1008,9 @@
     var t = totals(), delivery = t.delivery;
     $("[data-address-field]").hidden = !delivery;
     $("[data-place-field]").hidden = !delivery;
+    $("[data-place-filter]").hidden = !delivery;
+    var activePlace = currentPlace();
+    $("[data-radius-note]").hidden = !delivery || !activePlace || !activePlace.border;
     $("[data-address2-field]").hidden = !delivery;
     $("[data-place-hint]").hidden = !delivery;
     $("[data-cart-sums]").innerHTML = sumRow("Warenwert", money(t.goods)) +
@@ -1141,9 +1157,16 @@
     renderBon(); openDialog(bonDialog);
   }
 
+  if (DEMO) {
+    $$('a[href^="https://wa.me/"], a[href^="tel:"]').forEach(function (a) {
+      a.removeAttribute("href"); a.removeAttribute("target"); a.setAttribute("aria-disabled", "true");
+      a.title = "Kontakt im Testmodus deaktiviert";
+    });
+  }
   if (linesEl && DEMO) {
     var demoNote = $(".order-note");
-    demoNote.innerHTML = '<strong>Vorschau ohne Versand</strong> · Lieferorte, Menüauswahl und Pfand sind vorläufig. <a href="?demo=0">Vorschau verlassen</a>';
+    demoNote.innerHTML = "<strong>Testmodus · Kein Versand</strong><br>Bitte nur Beispieldaten verwenden. Lieferorte, Menüauswahl und Pfand sind vorläufig.";
+    $$(".order-info, .bon-terms, .bon-terms-more").forEach(function (el) { el.hidden = true; });
     $$(".bon-commit, .bon-privacy, [data-bon-copy], [data-bon-send]", bonDialog).forEach(function (el) { el.hidden = true; });
     $(".bon-links", bonDialog).childNodes.forEach(function (node) {
       if (node.previousSibling && node.previousSibling.matches && node.previousSibling.matches("[data-bon-copy]") && node.nodeType === 3) node.textContent = "";
@@ -1159,11 +1182,20 @@
   }
   if (linesEl) {
     F = { name: $("[data-f-name]"), phone: $("[data-f-phone]"), address: $("[data-f-address]"), address2: $("[data-f-address2]"), time: $("[data-f-time]"), note: $("[data-f-note]"), place: $("[data-f-place]") };
-    F.place.innerHTML = '<option value="">Bitte wählen …</option>' + places.slice().sort(function (a, b) { return a.name.localeCompare(b.name, "de"); }).map(function (p) {
-      var z = zones[p.zone];
-      return '<option value="' + esc(p.name) + '">' + esc(p.name) + " (ab " + money(z.minOrder) + ", Lieferkosten " + money(z.fee) + ")</option>";
-    }).join("");                                         // nur bestätigte Liefergebiete – kein „anderer Ort“
-    var saved = sess.get(FORM_KEY) || (DEMO ? { name: "Testgast", phone: "0000000000", address: "Musterstraße 1" } : {});
+    var filter = $("[data-place-search]");
+    function fillPlaces() {
+      var old = F.place.value, options = matchingPlaces(filter.value);
+      var keep = options.some(function (p) { return p.name === old; });
+      F.place.innerHTML = '<option value="">' + (options.length ? "Bitte wählen …" : "Kein Treffer – Suche ändern") + '</option>' + options.map(function (p) {
+        var z = zones[p.zone];
+        return '<option value="' + esc(p.name) + '">' + esc(p.name) + ' · ' + esc(p.zip) + (p.border ? " *" : "") + " (ab " + money(z.minOrder) + ", Lieferung " + money(z.fee) + ")</option>";
+      }).join("");
+      F.place.value = keep ? old : "";
+      $("[data-place-result]").textContent = filter.value ? options.length + " Treffer" : "";
+    }
+    filter.addEventListener("input",function () { fillPlaces(); saveForm(); updateCheckout(); markInvalid(); });
+    fillPlaces();
+    var saved = DEMO ? { name: "Testgast", phone: "0000000000", address: "Musterstraße 1" } : sess.get(FORM_KEY) || {};
     ["name", "phone", "address", "address2", "place", "note"].forEach(function (k) { if (saved[k]) F[k].value = saved[k]; });
     if (F.place.selectedIndex < 0) F.place.value = "";
     if (saved.mode) $$("[data-mode]").forEach(function (r) { r.checked = r.value === saved.mode; });
@@ -1191,7 +1223,7 @@
       });
     });
     function newOrder() {
-      cart = []; saveCart(); sess.del(FORM_KEY);
+      cart = []; saveCart(); if (!DEMO) sess.del(FORM_KEY); filter.value = ""; fillPlaces();
       ["name", "phone", "address", "address2", "note"].forEach(function (k) { F[k].value = ""; }); F.place.value = "";
       triedSend = false; drinksAsked = false; renderBadge(); renderCartPage(); markInvalid();
     }

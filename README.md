@@ -7,11 +7,11 @@ Die Gestaltung und Bestellauswahl folgen dem [MINAR-Stand fa7b205](https://githu
 
 ## Vorschau zur Abnahme
 
-[Vorführung starten](https://braeuerdigital.github.io/shahi-alt/public/index.html?demo=1&eroeffnung=1) · [Vorführung beenden](https://braeuerdigital.github.io/shahi-alt/public/index.html?demo=0)
+[Testmodus](https://braeuerdigital.github.io/shahi-alt/public/index.html) · [Lieferorte](https://braeuerdigital.github.io/shahi-alt/public/lieferservice.html)
 
-Das Eröffnungsdatum steht in `operation.openingDate`. Der Dialog erscheint pro Tab einmal und am 15. Januar 2027 erneut. Ab 16. Januar (Berliner Zeit) entfällt der Hinweis. Der Termin schaltet keine Bestellungen frei. Der Link zur Vorführung oben zeigt den Hinweis bis dahin bei jedem erneuten Aufruf.
+`operation.presentation: true` aktiviert die Vorführung ohne Versand unabhängig von Uhrzeit und URL. Der Eröffnungshinweis erscheint beim Startseitenaufruf bis einschließlich 15.01.2027 ohne Speicherung. Auf anderen Seiten mit Eröffnungsdialog ist er mit `?eroeffnung=1` abrufbar. Die Vorführung hat einen eigenen Sitzungswarenkorb und Beispieldaten. Der Bestellbon lässt sich prüfen und drucken. Versand, Kopierfunktion, Telefon- und WhatsApp-Direktlinks sind gesperrt.
 
-Die Vorführung gilt im aktuellen Tab vor Eröffnung. Sie hat einen getrennten Warenkorb und Beispieldaten. Der Bestellbon lässt sich prüfen und drucken. Der Versand der Bestellung und die Kopierfunktion sind gesperrt. Direkte Kontaktlinks bleiben reguläre Links.
+Die [Ortsauswahl](docs/LIEFERORTE.md) beruht auf einer Näherung anhand von Ortsmitten. Vor Betriebsstart Adresse, Grenzen und Tarife prüfen und die freigegebenen Orte einzeln bestätigen. `presentation: false` stellt den regulären Vor-Eröffnungsmodus wieder her. Nach jeder Umstellung neu bauen. Erst nach fachlicher Freigabe den normalen Bestellbetrieb aktivieren. Vorher insbesondere Datenschutz, Impressum und tatsächliches Hosting abgleichen.
 
 - Nr. 90–94 bieten sieben Soßen, bis zu zwei inklusive. Ab der dritten Soße gilt der Shahi-Dippreis. Becher sind getrennt. Bei Nr. 95–96a gibt es keine bezahlten Soßen im Gericht.
 - Nr. 70–72 haben zwei oder vier Soßen inklusive. Nr. 71 bietet ebenso viele frei kombinierbare Burger. Bei Nr. 73 bitte Beilagen, das enthaltene Getränk, Sorten, Größe und Pfand bestätigen.
@@ -19,7 +19,7 @@ Die Vorführung gilt im aktuellen Tab vor Eröffnung. Sie hat einen getrennten W
 - Extra Weichkäse bei den überbackenen Gerichten kostet nur in der Vorführung 1,00 €. Vor Freigabe den Preis und die Kennzeichnung bestätigen, dann `previewOnly` und den zugehörigen Prüfpunkt bearbeiten.
 - Die Inklusivmengen und Auswahlmöglichkeiten mit dem Betrieb abstimmen. [Offene Punkte](docs/PRUEFPUNKTE-SPEISEKARTE.md) vor Freigabe abarbeiten.
 
-Nach Änderungen `node tools/build.mjs` und `node tests/upsells.mjs` ausführen. Der Test vergleicht den Preisstand inklusive Pfand, Lieferregeln und Zeiten mit dem Ausgangsstand vom 16.11.2026.
+Nach Änderungen `node tools/build.mjs` und `node tests/upsells.mjs` ausführen. Der Test vergleicht Preise, Pfand, Liefertarife und Zeiten mit dem Ausgangsstand sowie die Ortsauswahl mit dem Präsentationsstand.
 
 HTML, CSS und Vanilla JavaScript – keine Frameworks, keine Datenbank, kein Backend, keine externen Dienste oder Schriften.
 Hosting: **GitHub Pages** (wie bisher bei SHAHI), Veröffentlichung nur manuell – siehe [`docs/HOSTING-UND-DOMAIN.md`](docs/HOSTING-UND-DOMAIN.md).
