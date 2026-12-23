@@ -25,7 +25,7 @@ const {items,data,GROUPS:G}=demo;
 assert.equal(items.length,166);
 assert.equal(data.categories.length,16);
 const priceHash=createHash('sha256').update(JSON.stringify([data.items.map(i=>[i.id,i.nr,i.prices,i.pfand]),data.delivery.zones.map(z=>[z.id,z.minOrder,z.fee]),data.hours])).digest('hex');
-assert.equal(priceHash,"c073448e5ed449d7eb230ed68eef033f97881984b8737bb81e6f1e177aa6905a", "Shahi-Preise, Pfand oder Liefer- und Öffnungszeiten weichen vom Ausgangsstand ab");
+assert.equal(priceHash,"26b0de84f80a60abac9cf2a0b2f060277938f49cec9110f69296d46d05e721f4", "Shahi-Preise, Pfand oder Liefer- und Öffnungszeiten weichen vom Ausgangsstand ab");
 const get=nr=>items.find(i=>i.nr===nr);
 function calc(nr,sel={},v=0,qty=1){
   const it=get(nr), clean=demo.sanitizeSel(it,sel,v);
@@ -80,8 +80,8 @@ assert.equal(restored.totals().grand,5710);
 assert.equal(init('',false).cart.length,0);
 assert(init('?demo=0').DEMO);
 assert.equal(localStorage.getItem('shahi-demo-cart-v2'),undefined);
-assert.equal(demo.places.length,95);
-assert.equal(new Set(demo.places.map(p=>p.name)).size,95);
+assert.equal(demo.places.length,94);
+assert.equal(new Set(demo.places.map(p=>p.name)).size,94);
 assert.equal(demo.matchingPlaces('Rissegg')[0].name,'Rißegg');
 assert.equal(demo.matchingPlaces('Aepfingen')[0].zip,'88437');
 assert.equal(demo.matchingPlaces('88447').length,8);
@@ -95,6 +95,20 @@ for (const p of demo.places) {
 }
 assert.equal(restored.selectPlace('').feeOpen,true);
 assert.equal(demo.places.some(p=>p.name==='Ochsenhausen'||p.name==='Steinhausen an der Rottum'),false);
-assert.equal(demo.places.find(p=>p.name==='Oberstadion').border,true);
+assert.equal(demo.places.find(p=>p.name==='Mundeldingen').border,true);
+assert(!demo.places.some(p=>p.name==='Oberstadion'));
+assert.equal(data.delivery.locations.length,95);
+for (const p of data.delivery.locations) {
+  const t = restored.selectPlace(p.name);
+  const expected = p.meters<=5000 ? 100 : p.meters<=7000 ? 200 : p.meters<=12000 ? 300 : null;
+  if (expected===null) assert(t.feeOpen);
+  else assert.equal(t.fee, expected, p.name);
+}
+for (const [place, price] of [['Warthausen',100],['Rißegg',100],['Stafflangen',200],['Bahnstock',300],['Ringschnait',300]]) {
+  assert.equal(restored.selectPlace(place).fee, price, place);
+}
+const limits = vm.createContext({window:{}});
+vm.runInContext(menu.replace(/locations: \[[\s\S]*?\n    \],/, 'locations: [5000,5001,7000,7001,12000,12001].map(meters=>({meters})), '),limits);
+assert.equal(JSON.stringify(limits.window.SHAHI_DATA.delivery.zones.map(z=>z.places.map(p=>p.meters))), '[[5000],[5001,7000],[7001,12000]]');
 console.log("Alle Lieferorte, Versandblockade, PLZ-Suche und Tarifstufen OK");
 console.log(items.length,'Positionen,',variants,'Preise, Auswahlregeln, Bon, Warenkorb und Vorschautrennung OK');

@@ -159,8 +159,8 @@ def main():
         add_simple(pg, "pizza-margherita")
         pg.click(".cart-link")
         pg.check('[data-mode][value="Lieferung"]')
-        pg.fill("[data-place-search]", "Oberstadion")
-        pg.select_option("[data-f-place]", "Oberstadion")
+        pg.fill("[data-place-search]", "Mundeldingen")
+        pg.select_option("[data-f-place]", "Mundeldingen")
         check("Grenze und Mindestwert", pg.is_visible("[data-radius-note]") and "45,00" in pg.inner_text("[data-cart-min]"))
         pg.fill("[data-place-search]", "88447")
         check("Ungültige Altwahl gelöscht", not pg.input_value("[data-f-place]"))
@@ -262,14 +262,14 @@ def main():
         pg.check('[data-mode][value="Lieferung"]'); pg.wait_for_timeout(100)
         check("Lieferung: SHA-L mit gleicher Kennung", pg.inner_text("[data-ref-nr]") == ref.replace("SHA-A-", "SHA-L-"))
         pg.select_option("[data-f-place]", "Warthausen")
-        check("Liefergebühr bis 7 km: 2,00 €", eur(200) in pg.inner_text("[data-cart-sums]"))
-        check("Gesamt Lieferung 69,05 €", eur(goods + 25 + 200) in pg.inner_text("[data-grand]"))
+        check("Liefergebühr bis 5 km: 1,00 €", eur(100) in pg.inner_text("[data-cart-sums]"))
+        check("Gesamt Lieferung 68,05 €", eur(goods + 25 + 100) in pg.inner_text("[data-grand]"))
         pg.fill("[data-f-address]", "Hauptstraße"); pg.click("[data-to-summary]", force=True); pg.wait_for_timeout(150)
         check("Hausnummer wird verlangt", "Hausnummer" in pg.inner_text("[data-checkout-hint]"), pg.inner_text("[data-checkout-hint]"))
         pg.fill("[data-f-address]", "Hauptstraße 5"); pg.click("[data-to-summary]", force=True); pg.wait_for_timeout(250)
         msg = urllib.parse.unquote(pg.get_attribute("[data-bon-send]", "href").split("text=", 1)[1])
         check("Lieferadresse mit PLZ und Ort", "Lieferadresse: Hauptstraße 5, 88447 Warthausen" in msg, msg[:300])
-        check("Liefergebühr in der Nachricht", "Liefergebühr: 2,00 €" in msg)
+        check("Liefergebühr in der Nachricht", "Liefergebühr: 1,00 €" in msg)
         # Neue Bestellung: neue Referenz, Mindestbestellwert
         pg.evaluate("document.querySelector('[data-new-order]').hidden = false")
         pg.click("[data-new-order]"); pg.wait_for_url(re.compile(r".*/speisekarte/index\.html")); pg.wait_for_timeout(150)
@@ -277,7 +277,7 @@ def main():
         pg = s.go("speisekarte/pizza.html"); add_simple(pg, "pizza-margherita")
         pg = s.go("bestellen.html")
         check("neue Bestellung → neue Referenz", pg.inner_text("[data-ref-nr]")[-8:] != ref[-8:])
-        pg.check('[data-mode][value="Lieferung"]'); pg.select_option("[data-f-place]", "Biberach an der Riß")
+        pg.check('[data-mode][value="Lieferung"]'); pg.select_option("[data-f-place]", "Biberach an der Riß (Kernstadt)")
         pg.fill("[data-f-name]", "Erika"); pg.fill("[data-f-phone]", "0170 1234567"); pg.fill("[data-f-address]", "Marktplatz 1")
         pg.click("[data-to-summary]", force=True); pg.wait_for_timeout(150)
         check("Mindestbestellwert 15 € sperrt (7,90 €)", not pg.is_visible("#bon-dialog") and "Mindestbestellwert" in pg.inner_text("[data-checkout-hint]"))
@@ -359,7 +359,7 @@ def main():
         pg.click("#bon-dialog [data-close] >> nth=-1")
         pg.check('[data-mode][value="Lieferung"]'); pg.select_option("[data-f-place]", "Warthausen"); pg.fill("[data-f-address]", "Hauptstraße 5")
         pg.click("[data-to-summary]", force=True); pg.wait_for_timeout(250)
-        fee, gf, gd = 200, 6280, 400
+        fee, gf, gd = 100, 6280, 400
         a7 = fee * gf // (gf + gd); a19 = fee * gd // (gf + gd)
         rem = sorted([(fee * gf / (gf + gd) - a7, 7), (fee * gd / (gf + gd) - a19, 19)], reverse=True)
         for i in range(fee - a7 - a19):
@@ -368,7 +368,7 @@ def main():
         exp = f"7 % {eur(tax(gf + a7, 7))}, 19 % {eur(tax(gd + 25 + a19, 19))}"
         bon = pg.inner_text("#bon-dialog .bon")
         check(f"Lieferung: Liefergebühr anteilig, USt. {exp.replace(chr(160), ' ')}", exp.replace(" ", " ") in bon.replace(" ", " "), bon[-300:])
-        check("keine Umsatzsteuer aufgeschlagen (Gesamt unverändert brutto)", eur(6280 + 400 + 25 + 200) in bon)
+        check("keine Umsatzsteuer aufgeschlagen (Gesamt unverändert brutto)", eur(6280 + 400 + 25 + fee) in bon)
         s.close()
 
         # ============ G. Lange Nachricht, Referenz-Zufall ============

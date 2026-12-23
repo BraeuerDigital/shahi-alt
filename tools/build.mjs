@@ -323,7 +323,7 @@ const orderMainHtml = (root) => `        <div class="order-main">
               <label class="field field-wide" data-place-field hidden><span>Lieferort <b class="req" aria-hidden="true">*</b></span><select data-f-place aria-required="true"></select></label>
               <p class="cart-min field-wide" data-cart-min hidden></p>
               <p class="cart-min field-wide" data-radius-note hidden role="status">* Grenzlage bei 12 km. Die genaue Adresse muss Shahi prüfen.</p>
-              <p class="fine place-hint field-wide" data-place-hint hidden>Bis 12 km Luftlinie ab Bachgasse 17. Die Ortsmitte dient zur Orientierung. Fehlt Ihr Ort, wählen Sie Abholung oder fragen Sie bei Shahi nach.</p>
+              <p class="fine place-hint field-wide" data-place-hint hidden>Bitte den genauen Ortsteil wählen. Der Tarif richtet sich nach der Luftlinie ab Bachgasse 17 bis zur Orts- oder Ortsteilmitte. Fehlt Ihr Ort, fragen Sie bitte bei Shahi nach.</p>
               <label class="field"><span>Wunschzeit</span><select data-f-time aria-describedby="time-hint"></select><small class="field-hint" id="time-hint">${leadText} nach Bestellung, in ${H.slot}-Minuten-Schritten. Dies ist eine Wunschzeit – die bestätigte Uhrzeit erhalten Sie per WhatsApp.</small><small class="field-hint is-warn" data-time-lost hidden></small></label>
               <label class="field field-wide"><span>Anmerkungen <small>(optional)</small></span><textarea rows="3" maxlength="300" data-f-note></textarea></label>
             </div>
@@ -737,7 +737,7 @@ ${orderMainHtml(root)}
           </div>
           <div class="side-card side-card-yellow">
             <h2 class="h-sm">Lieferkonditionen</h2>
-            <p>Mindestbestellwert ab ${euroShort(minZone.minOrder)} (${esc(minZone.name)}), Lieferkosten ab ${euroShort(minFee)}. Alle Gebiete auf der Seite <a href="${root}lieferservice.html">Lieferservice</a>.</p>
+            <p>Mindestbestellwert ab ${euroShort(minZone.minOrder)} (${esc(minZone.name.toLowerCase())}), Lieferkosten ab ${euroShort(minFee)}. Alle Gebiete auf der Seite <a href="${root}lieferservice.html">Lieferservice</a>.</p>
           </div>
         </aside>
       </div>
@@ -763,12 +763,12 @@ built.push(page({
     <section class="section zones-section">
       <div class="container">
         <h2 class="h-red">Liefergebiete &amp; Konditionen</h2>
-        <p>Bis zu <strong>12 km Luftlinie</strong> ab Bachgasse 17, Biberach. Die Zuordnung richtet sich näherungsweise nach der Ortsmitte. Für Biberacher Ortsteile gilt der Stadttarif.</p>
+        <p>Bis zu <strong>12 km Luftlinie</strong> ab Bachgasse 17, Biberach. Lieferkosten und Mindestbestellwert richten sich für alle Orte nach der Entfernung zur jeweiligen Orts- oder Ortsteilmitte. Bitte wählen Sie Ihren genauen Ortsteil aus.</p>
         <label class="field zone-search"><span>Ort, Gemeinde oder PLZ suchen</span><input type="search" data-zone-search placeholder="z. B. Warthausen oder 88447" autocomplete="off"></label>
         <p class="fine" role="status" data-zone-result></p>
         <div class="table-card reveal" data-delivery-table></div>
         <ul class="delivery-notes" data-delivery-notes></ul>
-        <p class="fine">* Grenzlage. Die genaue Adresse bitte mit Shahi klären. ${OP.presentation ? "Testmodus – alle Zuordnungen sind vorläufig. Es wird keine Bestellung versendet." : "Die Lieferbarkeit hängt von der konkreten Adresse ab."}</p>
+        <p class="fine">* Grenzlage. Die genaue Adresse bitte mit Shahi klären. Für Oberstadion fragen Sie bitte vorab bei uns nach. ${OP.presentation ? "Testmodus – alle Zuordnungen sind vorläufig. Es wird keine Bestellung versendet." : "Die Lieferbarkeit hängt von der konkreten Adresse ab."}</p>
         <p class="fine">Ortsdaten u. a. © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap-Mitwirkende</a> über Mapcarta. Keine Weitergabe Ihrer Adresse zur Ortssuche.</p>
       </div>
     </section>
@@ -966,7 +966,7 @@ built.push(page({
         ${zones.map((z) => `<tr><td>${esc(z.name)}</td><td>${euro(z.minOrder)}</td><td>${euro(z.fee)}</td></tr>`).join("")}
       </tbody></table>
       <h2>Lieferbedingungen</h2>
-      <p>Wir liefern nur innerhalb unserer <a href="${root}lieferservice.html">Liefergebiete</a> (Entfernungszonen ab ${esc(R.street)}); ${OP.presentation ? "im Testmodus sind die Orte vorläufig" : "online wählbar sind nur bestätigte Orte"}. Liegt Ihre Adresse außerhalb, ist online nur die Abholung möglich. Bestellungen nehmen wir während der Öffnungszeiten ${cutSentence} an${restLower ? ", " + restLower : ""}. Vorbestellungen außerhalb der Öffnungszeiten sind derzeit nicht möglich. Die Lieferung erfolgt ohne Teller, Besteck und Dekoration.</p>
+      <p>Wir liefern nur innerhalb unserer <a href="${root}lieferservice.html">Liefergebiete</a> (Luftlinie ab ${esc(R.street)} zur Orts- oder Ortsteilmitte); ${OP.presentation ? "im Testmodus sind die Orte vorläufig" : "online wählbar sind nur bestätigte Orte"}. Liegt Ihre Adresse außerhalb, ist online nur die Abholung möglich. Bestellungen nehmen wir während der Öffnungszeiten ${cutSentence} an${restLower ? ", " + restLower : ""}. Vorbestellungen außerhalb der Öffnungszeiten sind derzeit nicht möglich. Die Lieferung erfolgt ohne Teller, Besteck und Dekoration.</p>
       <p>${FRESH_TEXT}</p>
       <h2>Zahlung</h2>
       <p>${payText} ${payKnown ? "" : '<span class="ph">[Akzeptierte Zahlungsarten (z. B. bar bei Abholung/Lieferung, Karte) – vom Betreiber zu ergänzen]</span>'}</p>

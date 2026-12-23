@@ -74,61 +74,56 @@ Automatisch erzeugt von `node tools/build.mjs` aus `public/assets/js/menu-data.j
 
 ## Lieferorte ohne Bestätigung (nur zur Vorführung wählbar)
 
-- Bachlangen (88400) → Biberach inkl. Ortsteile
-- Bahnstock (88400) → Biberach inkl. Ortsteile
-- Bergerhausen (88400) → Biberach inkl. Ortsteile
-- Biberach an der Riß (88400) → Biberach inkl. Ortsteile
-- Birkendorf (88400) → Biberach inkl. Ortsteile
-- Bronnen (88400) → Biberach inkl. Ortsteile
-- Eggelsbach (88400) → Biberach inkl. Ortsteile
-- Eichen (Stafflangen) (88400) → Biberach inkl. Ortsteile
-- Gaisental (88400) → Biberach inkl. Ortsteile
-- Hagenbuch (88400) → Biberach inkl. Ortsteile
-- Hofen (Stafflangen) (88400) → Biberach inkl. Ortsteile
-- Maierhof (88400) → Biberach inkl. Ortsteile
-- Mettenberg (88400) → Biberach inkl. Ortsteile
-- Reichenbach bei Biberach (88400) → Biberach inkl. Ortsteile
-- Rindenmoos (88400) → Biberach inkl. Ortsteile
-- Ringschnait (88400) → Biberach inkl. Ortsteile
-- Rißegg (88400) → Biberach inkl. Ortsteile
-- Stafflangen (88400) → Biberach inkl. Ortsteile
-- Streitberg (Stafflangen) (88400) → Biberach inkl. Ortsteile
-- Winterreute (88400) → Biberach inkl. Ortsteile
-- Alberweiler (88433) → Umland bis 7 km
-- Appendorf (88454) → Umland bis 7 km
-- Barabein (88447) → Umland bis 7 km
-- Birkenhard (88447) → Umland bis 7 km
-- Ellmannsweiler (88437) → Umland bis 7 km
-- Galmutshöfen (88447) → Umland bis 7 km
-- Geradsweiler (88441) → Umland bis 7 km
-- Häusern (Ummendorf) (88444) → Umland bis 7 km
-- Herrlishöfen (88447) → Umland bis 7 km
-- Laupertshausen (88437) → Umland bis 7 km
-- Mittelbiberach (88441) → Umland bis 7 km
-- Oberdorf (88441) → Umland bis 7 km
-- Oberhöfen (88447) → Umland bis 7 km
-- Reute (Mittelbiberach) (88441) → Umland bis 7 km
-- Rißhöfen (88447) → Umland bis 7 km
-- Röhrwangen (88447) → Umland bis 7 km
-- Schweinhausen (88454) → Umland bis 7 km
-- Ummendorf (88444) → Umland bis 7 km
-- Voggenreute (88456) → Umland bis 7 km
-- Warthausen (88447) → Umland bis 7 km
-- Zweifelsberg (88441) → Umland bis 7 km
+- Bachlangen (88400) → Bis 5 km
+- Bergerhausen (88400) → Bis 5 km
+- Biberach an der Riß (Kernstadt) (88400) → Bis 5 km
+- Birkendorf (88400) → Bis 5 km
+- Birkenhard (88447) → Bis 5 km
+- Gaisental (88400) → Bis 5 km
+- Galmutshöfen (88447) → Bis 5 km
+- Geradsweiler (88441) → Bis 5 km
+- Hagenbuch (88400) → Bis 5 km
+- Herrlishöfen (88447) → Bis 5 km
+- Mettenberg (88400) → Bis 5 km
+- Mittelbiberach (88441) → Bis 5 km
+- Oberdorf (88441) → Bis 5 km
+- Oberhöfen (88447) → Bis 5 km
+- Reute (Mittelbiberach) (88441) → Bis 5 km
+- Rindenmoos (88400) → Bis 5 km
+- Rißegg (88400) → Bis 5 km
+- Rißhöfen (88447) → Bis 5 km
+- Ummendorf (88444) → Bis 5 km
+- Warthausen (88447) → Bis 5 km
+- Winterreute (88400) → Bis 5 km
+- Zweifelsberg (88441) → Bis 5 km
+- Alberweiler (88433) → Über 5 bis 7 km
+- Appendorf (88454) → Über 5 bis 7 km
+- Barabein (88447) → Über 5 bis 7 km
+- Bronnen (88400) → Über 5 bis 7 km
+- Ellmannsweiler (88437) → Über 5 bis 7 km
+- Häusern (Ummendorf) (88444) → Über 5 bis 7 km
+- Laupertshausen (88437) → Über 5 bis 7 km
+- Reichenbach bei Biberach (88400) → Über 5 bis 7 km
+- Röhrwangen (88447) → Über 5 bis 7 km
+- Schweinhausen (88454) → Über 5 bis 7 km
+- Stafflangen (88400) → Über 5 bis 7 km
+- Voggenreute (88456) → Über 5 bis 7 km
 - Ahlen (Uttenweiler) (88524) → Über 7 bis 12 km
 - Aigendorf (88448) → Über 7 bis 12 km
 - Altheim (Schemmerhofen) (88433) → Über 7 bis 12 km
-- Äpfingen (88437) → Über 7 bis 12 km
-- Aßmannshardt (88433) → Über 7 bis 12 km
 - Attenweiler (88448) → Über 7 bis 12 km
 - Aufhofen (88433) → Über 7 bis 12 km
 - Awengen (88436) → Über 7 bis 12 km
+- Aßmannshardt (88433) → Über 7 bis 12 km
+- Bahnstock (88400) → Über 7 bis 12 km
 - Baltringen (88487) → Über 7 bis 12 km
 - Bebenhaus (88416) → Über 7 bis 12 km
 - Degernau (88456) → Über 7 bis 12 km
 - Dietenwengen (88436) → Über 7 bis 12 km
 - Eberhardzell (88436) → Über 7 bis 12 km
+- Eggelsbach (88400) → Über 7 bis 12 km
 - Eichelsteig (88433) → Über 7 bis 12 km
+- Eichen (Stafflangen) (88400) → Über 7 bis 12 km
 - Ellighofen (88448) → Über 7 bis 12 km
 - Fischbach (Ummendorf) (88444) → Über 7 bis 12 km
 - Goppertshofen (88416) → Über 7 bis 12 km
@@ -138,21 +133,23 @@ Automatisch erzeugt von `node tools/build.mjs` aus `public/assets/js/menu-data.j
 - Hausen ob Rusenberg (88448) → Über 7 bis 12 km
 - Heggbach (88437) → Über 7 bis 12 km
 - Hochdorf (88454) → Über 7 bis 12 km
+- Hofen (Stafflangen) (88400) → Über 7 bis 12 km
 - Ingerkingen (88433) → Über 7 bis 12 km
 - Ingoldingen (88456) → Über 7 bis 12 km
 - Langenschemmern (88433) → Über 7 bis 12 km
 - Luxenweiler (88437) → Über 7 bis 12 km
+- Maierhof (88400) → Über 7 bis 12 km
 - Maselheim (88437) → Über 7 bis 12 km
 - Mittelbuch (88416) → Über 7 bis 12 km
 - Moosbeuren (89613) → Über 7 bis 12 km
-- Möselsberg (88444) → Über 7 bis 12 km
-- Mühlhausen (Oberstadion) (89613) → Über 7 bis 12 km
 - Mundeldingen (89613) → Über 7 bis 12 km
 - Muttensweiler (88456) → Über 7 bis 12 km
-- Oberstadion (89613) → Über 7 bis 12 km
+- Möselsberg (88444) → Über 7 bis 12 km
+- Mühlhausen (Oberstadion) (89613) → Über 7 bis 12 km
 - Oggelsbeuren (88448) → Über 7 bis 12 km
 - Oggelshausen (88422) → Über 7 bis 12 km
 - Reinstetten (88416) → Über 7 bis 12 km
+- Ringschnait (88400) → Über 7 bis 12 km
 - Rupertshofen (Attenweiler) (88448) → Über 7 bis 12 km
 - Rusenberg (88448) → Über 7 bis 12 km
 - Schammach (88448) → Über 7 bis 12 km
@@ -161,6 +158,7 @@ Automatisch erzeugt von `node tools/build.mjs` aus `public/assets/js/menu-data.j
 - Schienenhof (88427) → Über 7 bis 12 km
 - Seekirch (88422) → Über 7 bis 12 km
 - Steinhausen (Bad Schussenried) (88427) → Über 7 bis 12 km
+- Streitberg (Stafflangen) (88400) → Über 7 bis 12 km
 - Sulmingen (88437) → Über 7 bis 12 km
 - Tiefenbach (Federsee) (88422) → Über 7 bis 12 km
 - Unteressendorf (88454) → Über 7 bis 12 km
@@ -169,6 +167,7 @@ Automatisch erzeugt von `node tools/build.mjs` aus `public/assets/js/menu-data.j
 - Wettenberg (Hochdorf) (88454) → Über 7 bis 12 km
 - Willenhofen (88448) → Über 7 bis 12 km
 - Winterstettenstadt (88456) → Über 7 bis 12 km
+- Äpfingen (88437) → Über 7 bis 12 km
 
 ## Öffnungszeiten
 

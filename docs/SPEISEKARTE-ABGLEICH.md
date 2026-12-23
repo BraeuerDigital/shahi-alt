@@ -26,7 +26,9 @@ Jede Position wurde in voller Bildauflösung mit den Daten verglichen: Artikelnu
 | Dessert | 190–193 | 4 | ✓ |
 | Getränke | – | 13 | ✓ Ayran 0,25 l 1,50 · Mineralwasser 0,5 l 2,00 · Multivitamin 0,5 l 2,50 · Coca-Cola, Cola Light, Cola Zero, Fanta, Mezzo Mix, Uludağ, Sprite 0,33/0,5/1,0 l 2,25/2,50/3,50 · Eistee, Apfelsaft 1,0 l 4,50 · Red Bull 3,00 |
 
-Weitere Flyerangaben, ebenfalls übernommen: Öffnungszeiten (Di Ruhetag · Mo, Mi, Do 16:30–22:30 · Fr, Sa, So 11:00–22:30), Bestellannahme bis 22:15 Uhr, Mindestbestellwert und Lieferkosten (Biberach ab 15 € / 1,00 € · bis 7 km ab 25 € / 2,00 € · 7–12 km ab 45 € / 3,00 €), Hinweis bei nicht erreichtem Mindestbestellwert, Lieferzeit 20–90 Minuten, „Lieferung ohne Teller, Besteck & Dekoration“, Legende der Allergene (A–H, J, K, L, N, O) und Zusatzstoffe (1–9), Hinweise zu Käse und Hackfleisch/Schinken, Adresse, WhatsApp 0179 69 500 47, Telefon 07351 347 04 00/03/04, Website www.shahi-biberach.de, „Abholung und Lieferservice“, Logo (Tier vor der Sonne, Halbmond mit Stern, Schriftzug „SHAHI Küche“).
+Abweichend vom Flyer gelten auch in Biberach die Entfernungsstufen bis 5 km (ab 15 € / 1 €), über 5 bis 7 km (ab 25 € / 2 €) und über 7 bis 12 km (ab 45 € / 3 €). Maßgeblich ist die Luftlinie zum Ort bzw. Ortsteil.
+
+Weitere Flyerangaben, ebenfalls übernommen: Öffnungszeiten (Di Ruhetag · Mo, Mi, Do 16:30–22:30 · Fr, Sa, So 11:00–22:30), Bestellannahme bis 22:15 Uhr, Hinweis bei nicht erreichtem Mindestbestellwert, Lieferzeit 20–90 Minuten, „Lieferung ohne Teller, Besteck & Dekoration“, Legende der Allergene (A–H, J, K, L, N, O) und Zusatzstoffe (1–9), Hinweise zu Käse und Hackfleisch/Schinken, Adresse, WhatsApp 0179 69 500 47, Telefon 07351 347 04 00/03/04, Website www.shahi-biberach.de, „Abholung und Lieferservice“, Logo (Tier vor der Sonne, Halbmond mit Stern, Schriftzug „SHAHI Küche“).
 
 Nicht auf die Website übernommen: „Für Druckfehler keine Haftung!“ (Druckhinweis) und „Alle Fotos sind Beispiele.“ (die Website zeigt keine Fotos, sondern gekennzeichnete Illustrationen).
 

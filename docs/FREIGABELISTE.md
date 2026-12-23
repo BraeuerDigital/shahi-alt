@@ -34,9 +34,9 @@ Alle Felder stehen in `public/assets/js/menu-data.js`.
 
 | # | Punkt |
 |---|---|
-| 3.1 | Zone „Biberach“: nur Kernstadt oder alle Stadtteile (Rißegg, Mettenberg, Ringschnait, Stafflangen)? |
-| 3.2 | „bis 7 km“ / „7 bis 12 km“: Luftlinie oder Fahrstrecke, ab Bachgasse 17? |
-| 3.3 | Vorgeschlagene 15 Orte bestätigen/ergänzen → `confirmed: true`. Ohne Bestätigung ist online nur Abholung möglich. |
+| 3.1 | Für alle Orte inkl. Ortsteile nach Luftlinie: bis 5 km ab 15 € / 1 €, über 5 bis 7 km ab 25 € / 2 €, über 7 bis 12 km ab 45 € / 3 €. |
+| 3.2 | Ortsmittelpunkte und Grenzlagen ab Bachgasse 17 prüfen, besonders Ringschnait, Mundeldingen und Oberstadion (nur auf Anfrage). |
+| 3.3 | Lieferorte einzeln in `delivery.locations` bestätigen/ergänzen → `confirmed: true`. Ohne Bestätigung ist online nur Abholung möglich. |
 | 3.4 | Zahlungsarten (bar? Karte bei Lieferung?) → `payment.methods` |
 | 3.5 | WhatsApp-Annahme: Gerät/Business-Konto, Reaktionszeit, Schnellantworten einrichten (`WHATSAPP-SCHNELLANTWORTEN.md`), Umgang mit Doppelanfragen (gleiche Referenz) und Änderungen (§ 150 Abs. 2 BGB) |
 | 3.6 | Löschfristen für WhatsApp-Chats und Bestelldaten, Zugriffe (Datenschutz) |
